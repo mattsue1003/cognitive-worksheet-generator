@@ -64,6 +64,11 @@ aside.cart .sub{font-size:13px;color:var(--mute);margin-bottom:10px}
 .all .pg{flex:1;overflow:auto;padding:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;align-content:start;grid-auto-rows:max-content}
 .all .thumb{min-height:0;height:auto;box-shadow:0 4px 18px rgba(0,0,0,.35);border:0;cursor:default}
 #print{display:none}
+.btn.dl{border-color:var(--ink);font-weight:600}
+#exbox{position:fixed;left:-300mm;top:0;width:210mm;pointer-events:none}
+.exov{position:fixed;inset:0;background:rgba(30,35,45,.55);z-index:90;display:none;align-items:center;justify-content:center}
+.exov.on{display:flex}.exov>div{background:var(--card);padding:22px 30px;border-radius:10px;display:flex;flex-direction:column;gap:6px;text-align:center;min-width:280px}
+.exov b{font-size:17px}.exov small{color:var(--mute);font-size:13px}
 .note{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.5}
 @media (max-width:1000px){.layout{grid-template-columns:1fr}aside.cart{position:static;max-height:none;order:-1}.modal{flex-direction:column;overflow:auto}.mview{height:auto;width:100%}.mside{width:100%}}
 @page{size:A4;margin:0}

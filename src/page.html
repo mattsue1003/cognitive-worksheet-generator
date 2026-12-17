@@ -40,16 +40,19 @@
       <div class="tot"><span id="tsub">0 種題型</span><span>共 <b id="tot">0</b> 張</span></div>
       <div class="go">
         <button class="btn pri" data-act="print">列印／存成 PDF</button>
+        <button class="btn dl" data-act="pdf">下載 PDF</button>
+        <button class="btn dl" data-act="ppt">下載 PPT</button>
         <button class="btn" data-act="all">成品預覽</button>
         <button class="btn ghost" data-act="clear">清空</button>
       </div>
-      <div class="note"><b>每張的題量設計成至少做 5 分鐘。</b>一天 2 張，就有 10 分鐘以上的認知訓練；頁首的「用時」可以請個案自己記錄。</div><div class="note">按「列印／存成 PDF」後，在列印視窗把目的地選成「另存為 PDF」，紙張選 A4、邊界選「無」、勾選「背景圖形」。</div>
+      <div class="note"><b>每張的題量設計成至少做 5 分鐘。</b>一天 2 張，就有 10 分鐘以上的認知訓練；頁首的「用時」可以請個案自己記錄。</div><div class="note">按「列印／存成 PDF」後，在列印視窗把目的地選成「另存為 PDF」，紙張選 A4、邊界選「無」、勾選「背景圖形」。「下載 PDF／PPT」會直接存成檔案，每頁是一張 A4 圖片。</div>
     </aside>
   </div>
 </div>
 <div class="modal" id="modal"><div class="mview" id="mview"></div><div class="mside" id="mside"></div></div>
-<div class="all" id="all"><div class="hd"><b id="allt">成品預覽</b><button class="btn" data-act="reseed">全部換題</button><button class="btn pri" data-act="print">列印／存成 PDF</button><button class="btn ghost" data-close="1">關閉</button></div><div class="pg" id="allpg"></div></div>
+<div class="all" id="all"><div class="hd"><b id="allt">成品預覽</b><button class="btn" data-act="reseed">全部換題</button><button class="btn pri" data-act="print">列印／存成 PDF</button><button class="btn dl" data-act="pdf">下載 PDF</button><button class="btn dl" data-act="ppt">下載 PPT</button><button class="btn ghost" data-close="1">關閉</button></div><div class="pg" id="allpg"></div></div>
 <div id="print"></div>
+<div class="exov" id="exov"><div><b id="exmsg">準備中…</b><small>頁數多時需要一點時間，請不要關閉視窗</small></div></div><div id="exbox"></div>
 <script>/*JS*/</script>
 </body>
 </html>

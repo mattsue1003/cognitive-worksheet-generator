@@ -51,6 +51,36 @@
     return out;
   }
   function doPrint() { $('#print').innerHTML = pages().join(''); setTimeout(() => window.print(), 80); }
+  /* ---------- 直接下載 PDF／PPT（每頁轉成 A4 圖片） ---------- */
+  const libs = {};
+  const lib = f => libs[f] || (libs[f] = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'lib/' + f; sc.onload = ok; sc.onerror = () => { delete libs[f]; no(new Error('lib')); }; document.head.appendChild(sc); }));
+  let busy = false;
+  async function download(kind) {
+    if (busy || !S.cart.length) return; busy = true;
+    const ov = $('#exov'), msg = $('#exmsg'), say = t => msg.textContent = t;
+    ov.classList.add('on'); say('準備中…');
+    try {
+      await Promise.all([lib('modern-screenshot.js'), lib(kind === 'pdf' ? 'jspdf.umd.min.js' : 'pptxgen.bundle.js')]);
+      const list = pages(), box = $('#exbox'), shots = [];
+      await document.fonts.ready;
+      for (let i = 0; i < list.length; i++) {
+        say(`正在轉換第 ${i + 1} / ${list.length} 頁…`);
+        box.innerHTML = list[i]; const el = box.firstElementChild;
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        shots.push(await modernScreenshot.domToJpeg(el, { scale: 2, quality: .9, backgroundColor: '#fff' }));
+      }
+      box.innerHTML = ''; say('正在打包檔案…');
+      const d = new Date(), name = `認知紙本_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${list.length}頁`;
+      if (kind === 'pdf') { const doc = new jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+        shots.forEach((u, i) => { if (i) doc.addPage('a4', 'portrait'); doc.addImage(u, 'JPEG', 0, 0, 210, 297, undefined, 'FAST'); });
+        doc.save(name + '.pdf'); }
+      else { const ppt = new PptxGenJS(); ppt.defineLayout({ name: 'A4P', width: 8.27, height: 11.69 }); ppt.layout = 'A4P'; ppt.title = '認知紙本教案';
+        shots.forEach(u => ppt.addSlide().addImage({ data: u, x: 0, y: 0, w: 8.27, h: 11.69 }));
+        await ppt.writeFile({ fileName: name + '.pptx' }); }
+      ov.classList.remove('on');
+    } catch (err) { console.error(err); say('下載失敗：請重新整理後再試，或改用「列印／存成 PDF」。'); setTimeout(() => ov.classList.remove('on'), 4000); }
+    finally { busy = false; $('#exbox').innerHTML = ''; }
+  }
   function showAll() { const p = pages(); $('#allpg').innerHTML = p.map(h => `<div class="thumb">${h}</div>`).join(''); $('#allt').textContent = `成品預覽　共 ${p.length} 頁（含解答）`; $('#all').classList.add('on'); refit(); }
 
   /* ---------- 放大預覽 ---------- */
@@ -75,6 +105,7 @@
     else if (d.inc) { S.cart[+d.inc].n = Math.min(50, S.cart[+d.inc].n + 1); cart(); }
     else if (d.dec) { S.cart[+d.dec].n = Math.max(1, S.cart[+d.dec].n - 1); cart(); }
     else if (d.act === 'print') doPrint();
+    else if (d.act === 'pdf' || d.act === 'ppt') download(d.act);
     else if (d.act === 'all') showAll();
     else if (d.act === 'reseed') { S.seed = Math.floor(Math.random() * 1e6); showAll(); }
     else if (d.act === 'clear') { S.cart = []; cart(); gallery(); }
