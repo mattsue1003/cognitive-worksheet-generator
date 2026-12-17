@@ -1,0 +1,93 @@
+/* ===== A4 學習單（預覽與列印共用） ===== */
+.sheet{width:210mm;height:297mm;background:#fff;padding:10mm 14mm 6mm;display:flex;flex-direction:column;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#111;overflow:hidden;position:relative;box-sizing:border-box;line-height:1.35;text-align:left}
+.sheet *{box-sizing:border-box}
+.sh-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.6mm solid #111;padding-bottom:2mm}
+.sh-h h2{font-size:19pt;margin:0;letter-spacing:1pt;font-weight:700}.sh-h h2 small{font-size:10.5pt;font-weight:500;margin-left:3mm;letter-spacing:0}
+.sh-w{font-size:10.5pt;white-space:nowrap}
+.sh-t{font-size:12pt;margin:2mm 0 1mm;line-height:1.5}
+.sh-b{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:2mm}
+.sh-f{font-size:8pt;color:#666;display:flex;justify-content:space-between;padding-top:1mm}
+.nm,.nmf td{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700}
+.mono{letter-spacing:2.5pt}
+.qs{flex:1;display:grid;align-content:space-evenly;justify-items:start;gap:2mm 6mm;min-height:0}
+.q{display:flex;align-items:center;gap:3mm;max-width:100%}.q>i{font-style:normal;font-size:11pt;font-weight:700;align-self:flex-start;margin-top:1mm;min-width:8mm}
+.qc{display:flex;align-items:center;flex-wrap:wrap;gap:1.5mm;flex:1}
+.qs[style*="stretch"] .q{width:100%}
+.bl{display:inline-block;border-bottom:.4mm solid #111;height:1.2em;vertical-align:bottom}
+.bx{display:inline-flex;align-items:center;justify-content:center;border:.5mm solid #111;border-radius:1.5mm;vertical-align:middle;margin:0 .6mm;background:#fff}
+.circ{display:inline-block;width:13mm;height:13mm;border:.5mm solid #111;border-radius:50%;margin:0 3mm}
+.row{display:flex;align-items:center}.colx{display:flex;flex-direction:column}
+.big{font-size:17pt;text-align:center}
+.arr2{font-size:22pt;font-weight:700}
+.em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1.15;display:inline-block}
+.em.sil{filter:brightness(0);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.g{border-collapse:collapse;align-self:center}
+table.g td{border:.3mm solid #555;text-align:center;vertical-align:middle;padding:0;line-height:1.1}
+table.g.thick{border:.8mm solid #111}
+table.g.nob td{border:0}
+table.g.rowline tr{border-bottom:.25mm dashed #aaa}
+table.g td.on{background:#333;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.g td.sum{background:#e4e4e4;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.g td.none{border:0;background:none}
+table.g td.axis{border-left:1.1mm solid #111}
+table.g td.hole{background:#ccc;border-color:#ccc;font-weight:700;font-size:16pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.g td.kt{border-top:.9mm solid #111}table.g td.kl{border-left:.9mm solid #111}table.g td.kb{border-bottom:.9mm solid #111}table.g td.kr{border-right:.9mm solid #111}
+table.g.tall td{height:19mm!important}
+table.g td.an{color:#888;font-weight:500}
+table.g.mini td{border:.25mm solid #777}
+table.g.wide td{width:auto!important;height:auto!important;padding:2.4mm 4mm}
+table.g.full{width:100%}
+table.g.cal td{height:13mm!important}
+table.g.tian{margin:1mm 0}table.g.tian td{border:.4mm solid #777;font-family:"Kaiti TC","BiauKai","DFKai-SB","PingFang TC",serif}
+table.g.tian.nmf td{font-family:"Helvetica Neue",Arial,sans-serif}
+table.g td.ghost{color:#cfcfcf}table.g td.solid{color:#111}
+.v{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:var(--vf,26pt);line-height:1.12}
+.vr{display:grid;grid-template-columns:repeat(var(--w),var(--vw,10.5mm));text-align:center}
+.vr.b{border-bottom:.8mm solid #111;padding-bottom:1mm}.vr.a{height:var(--va,13mm)}
+.pyr{display:flex;flex-direction:column;align-items:center}.pyr>div{display:flex}.pyr .bx{margin:0 -.25mm -.5mm;border-radius:0}
+.arr{display:inline-block;text-align:center;font-size:.8em;line-height:1.05;margin:0 .8mm}
+.mt{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:0 8mm}
+.mr{display:flex;align-items:center}.mr b{width:3mm;height:3mm;border-radius:50%;background:#111;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ml{min-width:52mm;text-align:right;padding-right:6mm}.mrr{min-width:52mm;padding-left:6mm}.msp{flex:1}
+.memo{flex:1;display:flex;flex-direction:column;min-height:0}
+.mtop{flex:1;border:.6mm solid #111;border-radius:3mm;padding:4mm 5mm;display:flex;flex-direction:column;justify-content:space-evenly;gap:2mm}
+.mlab{font-size:11pt;font-weight:700;color:#444}
+.fold{border-top:.5mm dashed #111;margin:5mm -14mm;text-align:center;height:0}.fold span{background:#fff;position:relative;top:-3.2mm;padding:0 4mm;font-size:10.5pt}
+.mbot{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:2mm}
+.mq{font-size:14pt;font-weight:700}
+.words{display:flex;flex-wrap:wrap;gap:3mm 5mm;justify-content:center}.words span{border:.3mm solid #777;border-radius:2mm;padding:1mm 4mm}
+.list2{display:grid;grid-template-columns:1fr 1fr;gap:3mm 8mm;padding:0 6mm}
+.pair{display:flex;flex-direction:column;align-items:center;gap:1.5mm;font-size:20pt}
+.story{line-height:1.9;margin:0}
+.coin{display:inline-flex;align-items:center;justify-content:center;width:var(--d);height:var(--d);border-radius:50%;border:.5mm solid #111;margin:.8mm;font-size:14pt;box-shadow:inset 0 0 0 .7mm #fff,inset 0 0 0 1mm #999}
+.bill{display:inline-flex;align-items:center;justify-content:center;width:34mm;height:16mm;border:.5mm solid #111;border-radius:1mm;margin:.6mm;font-size:13pt;box-shadow:inset 0 0 0 .8mm #fff,inset 0 0 0 1.1mm #999}
+.coins{display:flex;flex-wrap:wrap;align-items:center}
+.shop{display:grid;grid-template-columns:repeat(6,1fr);gap:2mm;border:.5mm solid #111;border-radius:3mm;padding:2.5mm}
+.shop div{display:flex;flex-direction:column;align-items:center;font-size:11.5pt;gap:.5mm}
+.model{border:.7mm solid #111;padding:1.4mm;border-radius:2mm}
+.opt{display:flex;flex-direction:row;align-items:center;gap:1.4mm;font-size:12pt}
+.opt2{display:flex;align-items:center;gap:3mm;font-size:15pt;border:.3mm solid #777;border-radius:2mm;padding:1.2mm 3mm;min-width:40mm;min-height:13mm}
+.mc{display:inline-flex;gap:.6mm;align-items:center;justify-content:center;flex-wrap:wrap}
+.chip{border:.3mm solid #777;border-radius:2mm;padding:1mm 3mm;display:inline-flex;align-items:center;gap:1.5mm;white-space:nowrap}
+.eqs{display:flex;flex-direction:column;gap:1.5mm;border:.4mm solid #777;border-radius:3mm;padding:3mm 6mm}.eqs>div{display:flex;align-items:center;gap:2mm}.eqa{border-top:.3mm dashed #777;padding-top:2mm;margin-top:1mm}
+.clue{display:flex;align-items:center;justify-content:space-between;gap:6mm;border:.4mm solid #777;border-radius:3mm;padding:3mm 5mm}.clue ol{margin:0;padding-left:6mm;font-size:15pt;line-height:1.8}
+.steps{display:flex;flex-direction:column;gap:1.5mm;font-size:17pt}.steps span{border:.3mm solid #777;border-radius:1.5mm;padding:.3mm 3mm}
+.card{display:inline-block;border:.4mm solid #111;border-radius:1.5mm;padding:1mm 3.5mm;margin-right:3mm;box-shadow:.6mm .6mm 0 #999}
+.lines{display:flex;flex-wrap:wrap;gap:6mm 5mm}
+.choice{margin-left:10mm;font-size:.8em;border:.3mm dashed #777;border-radius:2mm;padding:1mm 4mm}
+.receipt{align-self:center;width:96mm;border:.5mm solid #111;padding:4mm 6mm;font-size:14.5pt;display:flex;flex-direction:column;gap:1.2mm;box-shadow:1mm 1mm 0 #bbb}.receipt>b{text-align:center;border-bottom:.3mm dashed #111;padding-bottom:1.5mm;font-size:13pt}
+.rl{display:grid;grid-template-columns:1fr 14mm 20mm}.rl span:nth-child(n+2){text-align:right}.rt{border-top:.3mm dashed #111;padding-top:1.2mm;font-weight:700}
+.aw{display:inline-flex;align-items:center;gap:1mm}.aw b{font-size:1.25em}
+.sheet.ans .sh-b{justify-content:flex-start;gap:2.5mm}
+.ai{font-size:10pt;line-height:1.55;border-bottom:.2mm solid #ccc;padding-bottom:2mm;word-break:break-all}.ai>b{display:block;font-size:10.5pt}
+.ansg{display:inline-flex;align-items:flex-start;gap:1mm;margin:1mm 3mm 0 0;vertical-align:top}
+.ai table.g{display:inline-table}
+
+.qs.tight .q{gap:1.5mm}.qs.tight .q>i{min-width:6mm;font-size:9pt}
+.sep{border-top:.3mm dashed #777;margin:1mm 0}
+.mmid{border:.4mm dashed #555;border-radius:3mm;padding:2mm 4mm 3mm;display:flex;flex-direction:column;gap:2mm;margin-bottom:3mm}
+.mtop,.mbot{flex:1 1 0}
+table.g.wide.slim td{padding:1.3mm 4mm}
+table.g.wide.tall td{height:15mm!important}
+.eqs>div{flex-wrap:nowrap}
+.bx{flex:none}.eqa{gap:1.2mm!important;font-size:.9em}

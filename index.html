@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>認知紙本教案生成器</title>
+<style>/* ===== A4 學習單（預覽與列印共用） ===== */
+.sheet{width:210mm;height:297mm;background:#fff;padding:10mm 14mm 6mm;display:flex;flex-direction:column;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#111;overflow:hidden;position:relative;box-sizing:border-box;line-height:1.35;text-align:left}
+.sheet *{box-sizing:border-box}
+.sh-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.6mm solid #111;padding-bottom:2mm}
+.sh-h h2{font-size:19pt;margin:0;letter-spacing:1pt;font-weight:700}.sh-h h2 small{font-size:10.5pt;font-weight:500;margin-left:3mm;letter-spacing:0}
+.sh-w{font-size:10.5pt;white-space:nowrap}
+.sh-t{font-size:12pt;margin:2mm 0 1mm;line-height:1.5}
+.sh-b{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:2mm}
+.sh-f{font-size:8pt;color:#666;display:flex;justify-content:space-between;padding-top:1mm}
+.nm,.nmf td{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700}
+.mono{letter-spacing:2.5pt}
+.qs{flex:1;display:grid;align-content:space-evenly;justify-items:start;gap:2mm 6mm;min-height:0}
+.q{display:flex;align-items:center;gap:3mm;max-width:100%}.q>i{font-style:normal;font-size:11pt;font-weight:700;align-self:flex-start;margin-top:1mm;min-width:8mm}
+.qc{display:flex;align-items:center;flex-wrap:wrap;gap:1.5mm;flex:1}
+.qs[style*="stretch"] .q{width:100%}
+.bl{display:inline-block;border-bottom:.4mm solid #111;height:1.2em;vertical-align:bottom}
+.bx{display:inline-flex;align-items:center;justify-content:center;border:.5mm solid #111;border-radius:1.5mm;vertical-align:middle;margin:0 .6mm;background:#fff}
+.circ{display:inline-block;width:13mm;height:13mm;border:.5mm solid #111;border-radius:50%;margin:0 3mm}
+.row{display:flex;align-items:center}.colx{display:flex;flex-direction:column}
+.big{font-size:17pt;text-align:center}
+.arr2{font-size:22pt;font-weight:700}
+.em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1.15;display:inline-block}
+.em.sil{filter:brightness(0);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.g{border-collapse:collapse;align-self:center}
+table.g td{border:.3mm solid #555;text-align:center;vertical-align:middle;padding:0;line-height:1.1}
+table.g.thick{border:.8mm solid #111}
+table.g.nob td{border:0}
+table.g.rowline tr{border-bottom:.25mm dashed #aaa}
+table.g td.on{background:#333;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.g td.sum{background:#e4e4e4;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.g td.none{border:0;background:none}
+table.g td.axis{border-left:1.1mm solid #111}
+table.g td.hole{background:#ccc;border-color:#ccc;font-weight:700;font-size:16pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.g td.kt{border-top:.9mm solid #111}table.g td.kl{border-left:.9mm solid #111}table.g td.kb{border-bottom:.9mm solid #111}table.g td.kr{border-right:.9mm solid #111}
+table.g.tall td{height:19mm!important}
+table.g td.an{color:#888;font-weight:500}
+table.g.mini td{border:.25mm solid #777}
+table.g.wide td{width:auto!important;height:auto!important;padding:2.4mm 4mm}
+table.g.full{width:100%}
+table.g.cal td{height:13mm!important}
+table.g.tian{margin:1mm 0}table.g.tian td{border:.4mm solid #777;font-family:"Kaiti TC","BiauKai","DFKai-SB","PingFang TC",serif}
+table.g.tian.nmf td{font-family:"Helvetica Neue",Arial,sans-serif}
+table.g td.ghost{color:#cfcfcf}table.g td.solid{color:#111}
+.v{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:var(--vf,26pt);line-height:1.12}
+.vr{display:grid;grid-template-columns:repeat(var(--w),var(--vw,10.5mm));text-align:center}
+.vr.b{border-bottom:.8mm solid #111;padding-bottom:1mm}.vr.a{height:var(--va,13mm)}
+.pyr{display:flex;flex-direction:column;align-items:center}.pyr>div{display:flex}.pyr .bx{margin:0 -.25mm -.5mm;border-radius:0}
+.arr{display:inline-block;text-align:center;font-size:.8em;line-height:1.05;margin:0 .8mm}
+.mt{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:0 8mm}
+.mr{display:flex;align-items:center}.mr b{width:3mm;height:3mm;border-radius:50%;background:#111;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ml{min-width:52mm;text-align:right;padding-right:6mm}.mrr{min-width:52mm;padding-left:6mm}.msp{flex:1}
+.memo{flex:1;display:flex;flex-direction:column;min-height:0}
+.mtop{flex:1;border:.6mm solid #111;border-radius:3mm;padding:4mm 5mm;display:flex;flex-direction:column;justify-content:space-evenly;gap:2mm}
+.mlab{font-size:11pt;font-weight:700;color:#444}
+.fold{border-top:.5mm dashed #111;margin:5mm -14mm;text-align:center;height:0}.fold span{background:#fff;position:relative;top:-3.2mm;padding:0 4mm;font-size:10.5pt}
+.mbot{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:2mm}
+.mq{font-size:14pt;font-weight:700}
+.words{display:flex;flex-wrap:wrap;gap:3mm 5mm;justify-content:center}.words span{border:.3mm solid #777;border-radius:2mm;padding:1mm 4mm}
+.list2{display:grid;grid-template-columns:1fr 1fr;gap:3mm 8mm;padding:0 6mm}
+.pair{display:flex;flex-direction:column;align-items:center;gap:1.5mm;font-size:20pt}
+.story{line-height:1.9;margin:0}
+.coin{display:inline-flex;align-items:center;justify-content:center;width:var(--d);height:var(--d);border-radius:50%;border:.5mm solid #111;margin:.8mm;font-size:14pt;box-shadow:inset 0 0 0 .7mm #fff,inset 0 0 0 1mm #999}
+.bill{display:inline-flex;align-items:center;justify-content:center;width:34mm;height:16mm;border:.5mm solid #111;border-radius:1mm;margin:.6mm;font-size:13pt;box-shadow:inset 0 0 0 .8mm #fff,inset 0 0 0 1.1mm #999}
+.coins{display:flex;flex-wrap:wrap;align-items:center}
+.shop{display:grid;grid-template-columns:repeat(6,1fr);gap:2mm;border:.5mm solid #111;border-radius:3mm;padding:2.5mm}
+.shop div{display:flex;flex-direction:column;align-items:center;font-size:11.5pt;gap:.5mm}
+.model{border:.7mm solid #111;padding:1.4mm;border-radius:2mm}
+.opt{display:flex;flex-direction:row;align-items:center;gap:1.4mm;font-size:12pt}
+.opt2{display:flex;align-items:center;gap:3mm;font-size:15pt;border:.3mm solid #777;border-radius:2mm;padding:1.2mm 3mm;min-width:40mm;min-height:13mm}
+.mc{display:inline-flex;gap:.6mm;align-items:center;justify-content:center;flex-wrap:wrap}
+.chip{border:.3mm solid #777;border-radius:2mm;padding:1mm 3mm;display:inline-flex;align-items:center;gap:1.5mm;white-space:nowrap}
+.eqs{display:flex;flex-direction:column;gap:1.5mm;border:.4mm solid #777;border-radius:3mm;padding:3mm 6mm}.eqs>div{display:flex;align-items:center;gap:2mm}.eqa{border-top:.3mm dashed #777;padding-top:2mm;margin-top:1mm}
+.clue{display:flex;align-items:center;justify-content:space-between;gap:6mm;border:.4mm solid #777;border-radius:3mm;padding:3mm 5mm}.clue ol{margin:0;padding-left:6mm;font-size:15pt;line-height:1.8}
+.steps{display:flex;flex-direction:column;gap:1.5mm;font-size:17pt}.steps span{border:.3mm solid #777;border-radius:1.5mm;padding:.3mm 3mm}
+.card{display:inline-block;border:.4mm solid #111;border-radius:1.5mm;padding:1mm 3.5mm;margin-right:3mm;box-shadow:.6mm .6mm 0 #999}
+.lines{display:flex;flex-wrap:wrap;gap:6mm 5mm}
+.choice{margin-left:10mm;font-size:.8em;border:.3mm dashed #777;border-radius:2mm;padding:1mm 4mm}
+.receipt{align-self:center;width:96mm;border:.5mm solid #111;padding:4mm 6mm;font-size:14.5pt;display:flex;flex-direction:column;gap:1.2mm;box-shadow:1mm 1mm 0 #bbb}.receipt>b{text-align:center;border-bottom:.3mm dashed #111;padding-bottom:1.5mm;font-size:13pt}
+.rl{display:grid;grid-template-columns:1fr 14mm 20mm}.rl span:nth-child(n+2){text-align:right}.rt{border-top:.3mm dashed #111;padding-top:1.2mm;font-weight:700}
+.aw{display:inline-flex;align-items:center;gap:1mm}.aw b{font-size:1.25em}
+.sheet.ans .sh-b{justify-content:flex-start;gap:2.5mm}
+.ai{font-size:10pt;line-height:1.55;border-bottom:.2mm solid #ccc;padding-bottom:2mm;word-break:break-all}.ai>b{display:block;font-size:10.5pt}
+.ansg{display:inline-flex;align-items:flex-start;gap:1mm;margin:1mm 3mm 0 0;vertical-align:top}
+.ai table.g{display:inline-table}
+
+.qs.tight .q{gap:1.5mm}.qs.tight .q>i{min-width:6mm;font-size:9pt}
+.sep{border-top:.3mm dashed #777;margin:1mm 0}
+.mmid{border:.4mm dashed #555;border-radius:3mm;padding:2mm 4mm 3mm;display:flex;flex-direction:column;gap:2mm;margin-bottom:3mm}
+.mtop,.mbot{flex:1 1 0}
+table.g.wide.slim td{padding:1.3mm 4mm}
+table.g.wide.tall td{height:15mm!important}
+.eqs>div{flex-wrap:nowrap}
+.bx{flex:none}.eqa{gap:1.2mm!important;font-size:.9em}
+:root{--paper:#f4efe6;--card:#fffdf9;--ink:#1f2430;--mute:#6f6a60;--line:#ddd5c6;--acc:#3b64a0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.6}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1500px;margin:0 auto;padding:28px 24px 80px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+header.top h1{font-family:"Songti TC","Noto Serif TC",serif;font-size:38px;line-height:1.2;margin:0;letter-spacing:2px}
+header.top p{margin:6px 0 0;color:var(--mute);max-width:44em}
+.stat{display:flex;gap:22px}.stat div{text-align:center}.stat b{display:block;font-family:Georgia,serif;font-style:italic;font-size:34px;line-height:1}.stat span{font-size:13px;color:var(--mute)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;align-items:start}
+.tools{position:sticky;top:0;z-index:5;background:var(--paper);padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip-b{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.chip-b i{width:9px;height:9px;border-radius:50%;background:var(--c,#999);display:inline-block}
+.chip-b small{color:var(--mute)}
+.chip-b.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip-b.on small{color:#cfd3dc}
+.bar{display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:5px 16px;min-width:52px}.seg button.on{background:var(--ink);color:#fff}
+.bar label{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.bar input[type=search]{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 12px;width:220px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:20px}
+.tc{background:var(--card);border-radius:4px;box-shadow:0 1px 2px rgba(60,45,20,.12),0 6px 18px rgba(60,45,20,.08);display:flex;flex-direction:column;overflow:hidden}
+.thumb{position:relative;width:100%;aspect-ratio:210/297;overflow:hidden;background:#fff;border-bottom:1px solid var(--line);cursor:zoom-in}
+.thumb .sheet{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--s,.27));pointer-events:none}
+.tc .inf{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tc .nm1{display:flex;align-items:baseline;gap:8px}.tc .nm1 em{font-family:Georgia,serif;font-size:13px;color:var(--mute)}.tc .nm1 b{font-size:17px}
+.tag{font-size:12px;color:#fff;background:var(--c);border-radius:3px;padding:1px 7px;align-self:flex-start}
+.sk{font-size:12.5px;color:var(--mute);line-height:1.5;flex:1}
+.acts{display:flex;gap:8px}
+.btn{border:1px solid var(--ink);background:var(--card);border-radius:6px;padding:6px 12px;font-size:14px}
+.btn.pri{background:var(--ink);color:#fff}.btn.ghost{border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.acts .btn{flex:1}
+.tc.in{outline:2px solid var(--acc);outline-offset:-2px}
+aside.cart{position:sticky;top:14px;background:var(--card);border-radius:4px;box-shadow:0 1px 2px rgba(60,45,20,.12),0 8px 24px rgba(60,45,20,.1);padding:18px;max-height:calc(100vh - 28px);display:flex;flex-direction:column}
+aside.cart h2{font-family:"Songti TC","Noto Serif TC",serif;font-size:22px;margin:0 0 2px}
+aside.cart .sub{font-size:13px;color:var(--mute);margin-bottom:10px}
+.items{overflow:auto;flex:1;min-height:60px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -18px;padding:6px 18px}
+.it{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}.it:last-child{border:0}
+.it b{font-size:15px}.it .ctl{grid-column:1/3;display:flex;gap:8px;align-items:center}
+.it select{border:1px solid var(--line);border-radius:5px;padding:2px 6px;background:#fff}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#fff}.stp button{border:0;background:none;width:30px;height:28px;font-size:17px}.stp span{min-width:44px;text-align:center}
+.x{border:0;background:none;color:var(--mute);font-size:18px;line-height:1}
+.empty{color:var(--mute);font-size:14px;padding:18px 0;text-align:center}
+.opts{display:flex;flex-direction:column;gap:7px;margin:12px 0;font-size:14px}
+.opts label{display:flex;gap:8px;align-items:center}.opts input[type=text]{flex:1;border:1px solid var(--line);border-radius:5px;padding:4px 8px;background:#fff;min-width:0}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.tot b{font-family:Georgia,serif;font-style:italic;font-size:30px}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:8px}.go .btn.pri{grid-column:1/3;padding:10px;font-size:16px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.quick .btn{font-size:13px;padding:3px 9px}
+.modal{position:fixed;inset:0;background:rgba(31,36,48,.72);z-index:50;display:none;align-items:center;justify-content:center;padding:18px;gap:20px}
+.modal.on{display:flex}
+.mview{height:calc(100vh - 36px);aspect-ratio:210/297;position:relative;background:#fff;overflow:hidden;box-shadow:0 10px 50px rgba(0,0,0,.4)}
+.mview .sheet{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--s,1))}
+.mside{width:300px;background:var(--card);border-radius:4px;padding:20px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 36px);overflow:auto}
+.mside h3{margin:0;font-family:"Songti TC","Noto Serif TC",serif;font-size:24px}
+.mside .sk{flex:none;font-size:14px}
+.all{position:fixed;inset:0;background:#3a3d45;z-index:60;display:none;flex-direction:column}
+.all.on{display:flex}
+.all .hd{background:var(--card);padding:10px 18px;display:flex;gap:12px;align-items:center}
+.all .hd b{flex:1}
+.all .pg{flex:1;overflow:auto;padding:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;align-content:start;grid-auto-rows:max-content}
+.all .thumb{min-height:0;height:auto;box-shadow:0 4px 18px rgba(0,0,0,.35);border:0;cursor:default}
+#print{display:none}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.5}
+@media (max-width:1000px){.layout{grid-template-columns:1fr}aside.cart{position:static;max-height:none;order:-1}.modal{flex-direction:column;overflow:auto}.mview{height:auto;width:100%}.mside{width:100%}}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+  #print .sheet{page-break-after:always;break-after:page}
+  #print .sheet:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>認知紙本教案生成器</h1>
+      <p>給認知訓練老師、職能治療師和社區指導員：依個案狀況挑題型、調難度、決定張數，直接印成 A4 紙本。每一張都會重新出題。</p>
+    </div>
+    <div class="stat"><div><b id="nT">100</b><span>種題型</span></div><div><b>8</b><span>大認知領域</span></div><div><b>3</b><span>段難度</span></div></div>
+  </header>
+  <div class="layout">
+    <main>
+      <div class="tools">
+        <div class="chips" id="chips"></div>
+        <div class="bar">
+          <label>預覽難度 <span class="seg" id="lv"><button data-l="1">易</button><button data-l="2">中</button><button data-l="3">難</button></span></label>
+          <input type="search" id="q" placeholder="搜尋題型，例如：數獨、時鐘">
+          <span style="font-size:14px;color:var(--mute)">顯示 <b id="cnt">0</b> 種・點圖可放大</span>
+        </div>
+      </div>
+      <div class="gal" id="gal"></div>
+    </main>
+    <aside class="cart">
+      <h2>我的教案</h2>
+      <div class="sub">選好題型後，在這裡調整每一種的難度和張數。</div>
+      <div class="quick" id="packs"></div>
+      <div class="items" id="items"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="oName"> 頁首加上姓名、日期欄</label>
+        <label><input type="checkbox" id="oAns"> 最後附解答頁</label>
+        <label>頁尾文字 <input type="text" id="oOrg" placeholder="例如：單位名稱、治療師" maxlength="40"></label>
+      </div>
+      <div class="tot"><span id="tsub">0 種題型</span><span>共 <b id="tot">0</b> 張</span></div>
+      <div class="go">
+        <button class="btn pri" data-act="print">列印／存成 PDF</button>
+        <button class="btn" data-act="all">成品預覽</button>
+        <button class="btn ghost" data-act="clear">清空</button>
+      </div>
+      <div class="note"><b>每張的題量設計成至少做 5 分鐘。</b>一天 2 張，就有 10 分鐘以上的認知訓練；頁首的「用時」可以請個案自己記錄。</div><div class="note">按「列印／存成 PDF」後，在列印視窗把目的地選成「另存為 PDF」，紙張選 A4、邊界選「無」、勾選「背景圖形」。</div>
+    </aside>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="mview" id="mview"></div><div class="mside" id="mside"></div></div>
+<div class="all" id="all"><div class="hd"><b id="allt">成品預覽</b><button class="btn" data-act="reseed">全部換題</button><button class="btn pri" data-act="print">列印／存成 PDF</button><button class="btn ghost" data-close="1">關閉</button></div><div class="pg" id="allpg"></div></div>
+<div id="print"></div>
+<script>'use strict';
+/* 認知紙本教案生成器：核心工具與題庫資料（不碰 DOM，全部回傳 HTML 字串） */
+const W = {
+  types: [],
+  cats: [['calc', '計算', '#3b64a0'], ['attn', '注意力', '#b9545f'], ['mem', '記憶', '#6e4f9e'], ['logic', '邏輯推理', '#9c7720'],
+         ['vis', '視覺空間', '#2f7f86'], ['lang', '語言', '#a0522d'], ['life', '生活功能', '#4a5a7a'], ['pen', '運筆書寫', '#7a4a6a']],
+  add(cat, name, skill, gen) { W.types.push({ id: W.types.length + 1, cat, name, skill, gen }); }
+};
+
+function RNG(seed) {
+  let a = seed >>> 0;
+  const f = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  f.int = (lo, hi) => lo + Math.floor(f() * (hi - lo + 1));
+  f.pick = arr => arr[Math.floor(f() * arr.length)];
+  f.shuf = arr => { arr = arr.slice(); for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(f() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  f.sample = (arr, n) => f.shuf(arr).slice(0, n);
+  f.until = (make, ok, max = 500) => { let v; for (let i = 0; i < max; i++) { v = make(); if (ok(v)) return v; } return v; };
+  return f;
+}
+
+const rep = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
+const lv = (L, a, b, c) => [a, b, c][L - 1];
+const Q = (items, c = 2, o = {}) => `<div class="qs${o.tight ? ' tight' : ''}" style="grid-template-columns:repeat(${c},1fr);font-size:${o.fs || 18}pt;${o.st || ''}">` +
+  items.map((x, i) => `<div class="q">${o.nonum ? '' : `<i>(${i + 1})</i>`}<div class="qc">${x}</div></div>`).join('') + '</div>';
+const B = (w = 18) => `<span class="bl" style="width:${w}mm"></span>`;
+const BX = (w = 14, h = w, t = '') => `<span class="bx" style="width:${w}mm;height:${h}mm">${t}</span>`;
+const N = t => `<span class="nm">${t}</span>`;
+const A = l => l.map((x, i) => `(${i + 1}) ${x}`).join('　');
+const G = (rows, s = 10, fs = 14, cls = '', hh) => `<table class="g ${cls}" style="font-size:${fs}pt">` + rows.map(r => '<tr>' + r.map(c => {
+  const o = (typeof c === 'object' && c !== null) ? c : { t: c };
+  return `<td class="${o.k || ''}" style="width:${s}mm;height:${hh || s}mm">${o.t ?? ''}</td>`;
+}).join('') + '</tr>').join('') + '</table>';
+const SVG = (w, h, inner, mmw) => `<svg viewBox="0 0 ${w} ${h}" style="width:${mmw || w}mm;height:${(mmw || w) * h / w}mm;display:block">${inner}</svg>`;
+const ROW = (items, gap = 4, st = '') => `<div class="row" style="gap:${gap}mm;${st}">${items.join('')}</div>`;
+const COL = (items, st = '') => `<div class="colx" style="${st}">${items.join('')}</div>`;
+
+/* ---------- 圖形 ---------- */
+const SH = ['c', 's', 't', 'd', 'star', 'plus', 'hex', 'heart'];
+const SHN = ['圓形', '正方形', '三角形', '菱形', '星形', '十字形', '六邊形', '愛心'];
+function shp(k, x = 0, y = 0, r = 9, fill = 'none', sw = 1.3) {
+  const a = `fill="${fill}" stroke="#111" stroke-width="${sw}" stroke-linejoin="round" vector-effect="non-scaling-stroke" transform="translate(${x} ${y}) scale(${r / 9})"/>`;
+  const pg = n => rep(n, i => { const t = Math.PI * 2 * i / n - Math.PI / 2; return (9 * Math.cos(t)).toFixed(2) + ',' + (9 * Math.sin(t)).toFixed(2); }).join(' ');
+  switch (SH[k]) {
+    case 'c': return `<circle r="8.5" ${a}`;
+    case 's': return `<rect x="-8" y="-8" width="16" height="16" ${a}`;
+    case 't': return `<polygon points="0,-9 9.5,7.5 -9.5,7.5" ${a}`;
+    case 'd': return `<polygon points="0,-10 7.5,0 0,10 -7.5,0" ${a}`;
+    case 'star': return `<polygon points="${rep(10, i => { const t = Math.PI * i / 5 - Math.PI / 2, R = i % 2 ? 4.2 : 10; return (R * Math.cos(t)).toFixed(2) + ',' + (R * Math.sin(t)).toFixed(2); }).join(' ')}" ${a}`;
+    case 'plus': return `<polygon points="-3,-9 3,-9 3,-3 9,-3 9,3 3,3 3,9 -3,9 -3,3 -9,3 -9,-3 -3,-3" ${a}`;
+    case 'hex': return `<polygon points="${pg(6)}" ${a}`;
+    default: return `<path d="M0 8.5 C-13 -1 -7 -11 0 -4 C7 -11 13 -1 0 8.5Z" ${a}`;
+  }
+}
+const FILLS = ['none', '#222', '#aaa'];
+const shs = (k, mm = 10, fill = 'none') => `<svg viewBox="-12 -12 24 24" style="width:${mm}mm;height:${mm}mm;vertical-align:middle">${shp(k, 0, 0, 9, fill)}</svg>`;
+const EM = (e, mm = 10, sil = false) => `<span class="em${sil ? ' sil' : ''}" style="font-size:${mm}mm">${e}</span>`;
+
+/* ---------- 小格子圖樣 ---------- */
+const pat = (r, n, d = 0.45) => r.until(() => rep(n, () => rep(n, () => r() < d ? 1 : 0)), p => { const c = p.flat().reduce((a, b) => a + b, 0); return c >= n && c <= n * n - n; });
+const rot = p => p[0].map((_, c) => p.map(row => row[c]).reverse());
+const flip = p => p.map(row => row.slice().reverse());
+const pkey = p => p.map(row => row.join('')).join('|');
+const mini = (p, s = 6, cls = '') => G(p.map(row => row.map(v => ({ t: '', k: v ? 'on' : '' }))), s, 8, 'mini ' + cls);
+const tweak = (r, p, k = 1) => { const q = p.map(row => row.slice()); for (let i = 0; i < k; i++) { const a = r.int(0, q.length - 1), b = r.int(0, q[0].length - 1); q[a][b] ^= 1; } return q; };
+
+/* ---------- 直式、時鐘、連連看、記憶版面 ---------- */
+function vert(a, b, op, ans) {
+  const row = (vals, cls = '') => `<div class="vr ${cls}">` + vals.map(v => `<span>${v}</span>`).join('') + '</div>';
+  const w = Math.max(String(a).length, String(b).length) + 1;
+  const pad = (s, sym = '') => { const d = String(s).split(''); while (d.length < w - 1) d.unshift(''); return [sym].concat(d); };
+  const sym = { '+': '＋', '-': '－', '*': '×' }[op];
+  return `<div class="v" style="--w:${w}">${row(pad(a))}${row(pad(b, sym), 'b')}${row(rep(w, () => ''), 'a')}</div>`;
+}
+function clock(h, m, hands = true, mm = 42) {
+  let s = '<circle cx="50" cy="50" r="47" fill="#fff" stroke="#111" stroke-width="2"/>';
+  for (let i = 0; i < 60; i++) { const t = Math.PI * 2 * i / 60, big = i % 5 === 0, r1 = big ? 41 : 44; s += `<line x1="${50 + r1 * Math.sin(t)}" y1="${50 - r1 * Math.cos(t)}" x2="${50 + 47 * Math.sin(t)}" y2="${50 - 47 * Math.cos(t)}" stroke="#111" stroke-width="${big ? 1.6 : .6}"/>`; }
+  for (let i = 1; i <= 12; i++) { const t = Math.PI * 2 * i / 12; s += `<text x="${50 + 34 * Math.sin(t)}" y="${50 - 34 * Math.cos(t) + 3.6}" font-size="10" font-weight="700" text-anchor="middle" font-family="Helvetica,Arial">${i}</text>`; }
+  if (hands) {
+    const tm = Math.PI * 2 * m / 60, th = Math.PI * 2 * ((h % 12) + m / 60) / 12;
+    s += `<line x1="50" y1="50" x2="${50 + 20 * Math.sin(th)}" y2="${50 - 20 * Math.cos(th)}" stroke="#111" stroke-width="3.4" stroke-linecap="round"/>`;
+    s += `<line x1="50" y1="50" x2="${50 + 31 * Math.sin(tm)}" y2="${50 - 31 * Math.cos(tm)}" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>`;
+  }
+  return SVG(100, 100, s + '<circle cx="50" cy="50" r="2.2"/>', mm);
+}
+const tstr = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
+const match = (left, right, fs = 18) => `<div class="mt" style="font-size:${fs}pt">` + left.map((l, i) =>
+  `<div class="mr"><span class="ml">${l}</span><b></b><span class="msp"></span><b></b><span class="mrr">${right[i]}</span></div>`).join('') + '</div>';
+const memo = (top, bottom, hint = '看 1 分鐘') => `<div class="memo"><div class="mtop"><div class="mlab">記住這些（${hint}）</div>${top}</div>` +
+  `<div class="fold"><span>沿這條虛線往後摺，蓋住上面再作答</span></div><!--D--><div class="mbot">${bottom}</div></div>`;
+
+/* ---------- 數獨 ---------- */
+function sudoku(r, n, br, bc, givens) {
+  const ok = (g, R, C, v) => { for (let k = 0; k < n; k++) if (g[R][k] === v || g[k][C] === v) return false; const r0 = R - R % br, c0 = C - C % bc; for (let i = 0; i < br; i++) for (let j = 0; j < bc; j++) if (g[r0 + i][c0 + j] === v) return false; return true; };
+  const cnt = (g, lim) => {
+    let best = null;
+    for (let R = 0; R < n; R++) for (let C = 0; C < n; C++) if (!g[R][C]) { const cd = []; for (let v = 1; v <= n; v++) if (ok(g, R, C, v)) cd.push(v); if (!best || cd.length < best[2].length) best = [R, C, cd]; if (!cd.length) return 0; }
+    if (!best) return 1; let t = 0;
+    for (const v of best[2]) { g[best[0]][best[1]] = v; t += cnt(g, lim - t); g[best[0]][best[1]] = 0; if (t >= lim) break; }
+    return t;
+  };
+  const s = rep(n, () => rep(n, () => 0));
+  const fill = i => { if (i === n * n) return true; const R = Math.floor(i / n), C = i % n; for (const v of r.shuf(rep(n, k => k + 1))) if (ok(s, R, C, v)) { s[R][C] = v; if (fill(i + 1)) return true; s[R][C] = 0; } return false; };
+  fill(0);
+  const p = s.map(row => row.slice()); let left = n * n;
+  for (const [R, C] of r.shuf(rep(n * n, i => [Math.floor(i / n), i % n]))) { if (left <= givens) break; const v = p[R][C]; p[R][C] = 0; if (cnt(p.map(x => x.slice()), 2) === 1) left--; else p[R][C] = v; }
+  return { p, s };
+}
+const sudG = (g, n, br, bc, s, fs, f = v => v || '', given) => G(g.map((row, R) => row.map((v, C) => ({
+  t: f(v), k: (R % br === 0 ? 'kt ' : '') + (C % bc === 0 ? 'kl ' : '') + (R === n - 1 ? 'kb ' : '') + (C === n - 1 ? 'kr ' : '') + (given && !given[R][C] ? 'an' : '')
+}))), s, fs, 'sud nmf');
+
+/* ---------- 迷宮 ---------- */
+function maze(r, w, h, mmw) {
+  const vis = rep(h, () => rep(w, () => 0)), E = rep(h, () => rep(w, () => 1)), S = rep(h, () => rep(w, () => 1));
+  const st = [[0, 0]]; vis[0][0] = 1;
+  while (st.length) {
+    const [x, y] = st[st.length - 1];
+    const nb = r.shuf([[1, 0], [-1, 0], [0, 1], [0, -1]]).filter(([dx, dy]) => x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h && !vis[y + dy][x + dx]);
+    if (!nb.length) { st.pop(); continue; }
+    const [dx, dy] = nb[0];
+    if (dx === 1) E[y][x] = 0; if (dx === -1) E[y][x - 1] = 0; if (dy === 1) S[y][x] = 0; if (dy === -1) S[y - 1][x] = 0;
+    vis[y + dy][x + dx] = 1; st.push([x + dx, y + dy]);
+  }
+  const c = 10; let d = `M${c} 0H${w * c}V${(h - 1) * c}M${(w - 1) * c} ${h * c}H0V${c}`;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (E[y][x] && x < w - 1) d += `M${(x + 1) * c} ${y * c}v${c}`; if (S[y][x] && y < h - 1) d += `M${x * c} ${(y + 1) * c}h${c}`; }
+  return SVG(w * c + 4, h * c + 4, `<g transform="translate(2 2)"><path d="${d}" fill="none" stroke="#111" stroke-width="1.1" stroke-linecap="square"/>` +
+    `<text x="${c / 2}" y="${c * .68}" font-size="5" text-anchor="middle">起</text><text x="${(w - .5) * c}" y="${(h - .32) * c}" font-size="5" text-anchor="middle">終</text></g>`, mmw);
+}
+
+/* ---------- 題庫資料 ---------- */
+const ITEMS = [
+  ['🍎', '蘋果', '水果'], ['🍌', '香蕉', '水果'], ['🍇', '葡萄', '水果'], ['🍉', '西瓜', '水果'], ['🍓', '草莓', '水果'], ['🍊', '橘子', '水果'], ['🍍', '鳳梨', '水果'], ['🍑', '水蜜桃', '水果'],
+  ['🐶', '狗', '動物'], ['🐱', '貓', '動物'], ['🐷', '豬', '動物'], ['🐮', '牛', '動物'], ['🐔', '雞', '動物'], ['🐟', '魚', '動物'], ['🐰', '兔子', '動物'], ['🐘', '大象', '動物'], ['🐴', '馬', '動物'], ['🐑', '羊', '動物'],
+  ['🚗', '汽車', '交通工具'], ['🚌', '公車', '交通工具'], ['🚲', '腳踏車', '交通工具'], ['✈️', '飛機', '交通工具'], ['🚂', '火車', '交通工具'], ['🚢', '輪船', '交通工具'], ['🚑', '救護車', '交通工具'],
+  ['☂️', '雨傘', '用品'], ['👓', '眼鏡', '用品'], ['🔑', '鑰匙', '用品'], ['⌚', '手錶', '用品'], ['📱', '手機', '用品'], ['👟', '鞋子', '用品'], ['✂️', '剪刀', '用品'], ['📖', '書', '用品'], ['🪑', '椅子', '用品'], ['🧦', '襪子', '用品'],
+  ['🍚', '白飯', '食物'], ['🍜', '麵', '食物'], ['🥚', '雞蛋', '食物'], ['🍞', '麵包', '食物'], ['🥛', '牛奶', '食物'], ['🥕', '紅蘿蔔', '食物'], ['🌽', '玉米', '食物'], ['🍆', '茄子', '食物'], ['🍅', '番茄', '食物']
+].map(([e, n, c]) => ({ e, n, c }));
+const byCat = c => ITEMS.filter(x => x.c === c);
+const ICATS = ['水果', '動物', '交通工具', '用品', '食物'];
+const IDIOMS = '一心一意 三心二意 五花八門 七上八下 九牛一毛 十全十美 百發百中 千軍萬馬 萬紫千紅 馬到成功 龍飛鳳舞 虎頭蛇尾 畫蛇添足 守株待兔 對牛彈琴 井底之蛙 亡羊補牢 鶴立雞群 如魚得水 一石二鳥 半途而廢 自言自語 人山人海 風和日麗 春暖花開 鳥語花香 山明水秀 心想事成 年年有餘 花好月圓 身體健康 笑口常開 一帆風順 步步高升 大吉大利 金玉滿堂 福如東海 壽比南山 平安喜樂 萬事如意'.split(' ');
+const OPP = '大小 高矮 胖瘦 長短 快慢 冷熱 黑白 上下 左右 前後 開關 多少 新舊 輕重 早晚 深淺 遠近 哭笑 買賣 進出 粗細 乾濕 明暗 甜苦 來去 真假 軟硬 寬窄'.split(' ');
+const MEAS = '隻狗 本書 張紙 輛車 雙鞋子 件衣服 杯茶 碗飯 朵花 棵樹 條魚 把雨傘 頂帽子 顆蘋果 間房子 頭牛 匹馬 支筆 台電視 瓶醬油 封信 首歌 架飛機 艘船 塊蛋糕 串葡萄 副眼鏡 片葉子'.split(' ').map(s => [s[0], s.slice(1)]);
+const SPLIT = '日月明 木木林 女子好 人木休 口鳥鳴 小大尖 田力男 禾火秋 日生星 山石岩 火火炎 門口問 言舌話 立日音 田心思 人言信 雨田雷 米分粉 女馬媽 木目相 口十古 日十早 人門閃 口門問 木寸村 水青清 言青請 日青晴 口乞吃 土也地'.split(' ').filter((s, i, a) => a.findIndex(x => x[2] === s[2]) === i);
+const PROV = '一分耕耘|一分收穫 路遙知馬力|日久見人心 三個臭皮匠|勝過一個諸葛亮 有志者|事竟成 活到老|學到老 種瓜得瓜|種豆得豆 吃得苦中苦|方為人上人 近朱者赤|近墨者黑 知己知彼|百戰百勝 飯後百步走|活到九十九 少壯不努力|老大徒傷悲 千里之行|始於足下 留得青山在|不怕沒柴燒 家和|萬事興 天下無難事|只怕有心人 在家靠父母|出外靠朋友 吃果子|拜樹頭 一枝草|一點露 一日之計|在於晨 天公|疼憨人'.split(' ').map(s => s.split('|'));
+const RIDD = [['千條線，萬條線，掉到水裡看不見', '雨'], ['紅公雞，綠尾巴，身體鑽到地底下', '紅蘿蔔'], ['有面沒有口，有腳沒有手', '桌子'], ['身穿綠衣裳，肚裡水汪汪，生的孩子多，個個黑臉龐', '西瓜'],
+  ['小小一間房，只有一扇窗，唱歌又演戲，天天換花樣', '電視'], ['兄弟七八個，圍著柱子坐，大家一分手，衣服都扯破', '大蒜'], ['麻屋子，紅帳子，裡面住個白胖子', '花生'], ['兩個小口袋，天天隨身帶，要是少一個，就把人笑壞', '襪子'],
+  ['上邊毛，下邊毛，中間一顆黑葡萄', '眼睛'], ['左一片，右一片，隔座山頭不見面', '耳朵'], ['有風就不動，一動就有風', '扇子'], ['小時四條腿，長大兩條腿，老了三條腿', '人'],
+  ['身穿三百多件衣，每天脫一件，年底剩張皮', '日曆'], ['頭戴紅帽子，身穿白袍子，走路搖搖擺，說話高嗓子', '鵝'], ['一個老公公，天亮就上工，哪天不上工，不是下雨就颳風', '太陽'], ['白白一片像雪花，放進湯裡就不見，少了它菜沒味道', '鹽']];
+const ANALOGY = [['鳥', '飛', '魚', '游'], ['白天', '太陽', '晚上', '月亮'], ['手', '手套', '腳', '襪子'], ['醫生', '醫院', '老師', '學校'], ['筆', '寫字', '剪刀', '剪紙'], ['冬天', '冷', '夏天', '熱'], ['稻米', '白飯', '麵粉', '麵包'],
+  ['眼睛', '看', '耳朵', '聽'], ['鑰匙', '門', '遙控器', '電視'], ['牛', '牛奶', '雞', '雞蛋'], ['口渴', '喝水', '肚子餓', '吃飯'], ['下雨', '雨傘', '出太陽', '帽子'], ['書', '讀', '歌', '唱'], ['汽車', '馬路', '輪船', '大海'], ['蜜蜂', '蜂蜜', '蠶', '蠶絲'], ['早上', '早餐', '晚上', '晚餐']];
+const SENT = [['我', '每天早上', '去公園', '散步'], ['媽媽', '在廚房', '煮', '晚餐'], ['阿公', '喜歡', '在院子裡', '種花'], ['下雨天', '出門', '要記得', '帶雨傘'], ['我', '把鑰匙', '放在', '桌子上'], ['孫子', '放學後', '來家裡', '看我'],
+  ['吃飯前', '要記得', '把手', '洗乾淨'], ['每個星期三', '我', '去市場', '買菜'], ['今天', '天氣很好', '我們', '一起', '去爬山'], ['睡覺前', '記得', '關燈', '和', '關瓦斯'], ['過年的時候', '全家人', '一起', '吃', '年夜飯'], ['醫生', '提醒我', '每天', '要', '多喝水'],
+  ['昨天下午', '鄰居', '送給我', '一袋', '自己種的', '青菜'], ['我', '和老朋友', '約好', '星期六', '在車站', '見面']];
+const TYPO = [['今天天氣很好', '氣', '汽'], ['我喜歡喝牛奶', '牛', '午'], ['太陽從東邊升起', '太', '大'], ['明天要去看醫生', '天', '夫'], ['請把門關起來', '門', '們'], ['他是我的好朋友', '朋', '明'], ['公園裡有很多人', '人', '入'], ['晚上八點睡覺', '睡', '誰'],
+  ['記得帶鑰匙出門', '帶', '代'], ['這些水果很新鮮', '新', '親'], ['我已經吃飽了', '已', '己'], ['買一斤白米回家', '白', '自'], ['用刀子切菜', '刀', '力'], ['土地公廟很熱鬧', '土', '士'], ['小鳥在樹上唱歌', '鳥', '烏'], ['今天是星期日', '日', '目'], ['我住在台灣', '住', '往'], ['洗手要用肥皂', '手', '毛']];
+const HEADS = '花水火山大小天電手車心人風雨日月飯茶書家'.split('');
+const CHAIN0 = '天空 花園 水果 火車 電話 朋友 太陽 月亮 老師 早安 快樂 健康 公園 學校 開心 平安'.split(' ');
+const NAMECATS = ['水果', '動物', '蔬菜', '交通工具', '家電', '顏色', '職業', '台灣的縣市', '節日', '運動', '飲料', '花', '身體部位', '廚房用品', '小吃', '樂器'];
+const SIMCH = '大太 日目 人入 土士 己已 未末 鳥烏 干千 王玉 白自 刀力 天夫 木本 田由 石右 見貝 午牛 今令'.split(' ');
+const PEOPLE = ['王先生', '李太太', '陳阿姨', '林伯伯', '張老師', '黃小姐', '吳爺爺', '劉奶奶'];
+const JOBS = ['醫生', '老師', '廚師', '司機', '農夫', '警察', '護理師', '郵差'];
+const HOBBY = ['釣魚', '唱歌', '下棋', '種花', '爬山', '跳舞', '畫畫', '游泳'];
+const STEPS = [['泡茶', ['燒開水', '把茶葉放進茶壺', '倒入熱水', '等三分鐘', '把茶倒進杯子']], ['洗衣服', ['把衣服放進洗衣機', '加入洗衣精', '按下開始鍵', '洗好後拿出來', '把衣服晾起來']],
+  ['刷牙', ['拿起牙刷', '擠上牙膏', '刷牙兩分鐘', '用水漱口', '把牙刷洗乾淨放好']], ['煮飯', ['用量杯量米', '把米洗乾淨', '加入適量的水', '按下電鍋開關', '飯煮好後盛飯']],
+  ['寄信', ['把信寫好', '把信放進信封', '寫上收件地址', '貼上郵票', '投進郵筒']], ['看醫生', ['帶健保卡出門', '到櫃台掛號', '在候診區等叫號', '進診間看醫生', '到藥局領藥']],
+  ['搭公車', ['走到公車站', '等公車進站', '上車刷卡', '到站前按下車鈴', '下車']], ['煎荷包蛋', ['開火把鍋子燒熱', '倒一點油', '把蛋打進鍋裡', '煎到兩面都熟', '關火盛到盤子裡']]];
+const FILLCH = '的一是不了人我在有他這中大來上國個到說們為子和你地出道也時年得就那要下以生會自著去之過家學對可她裡後小麼心多天而能好都然沒日於起還發成事只作當想看文無開手十用主行方又如前所本見經頭面公同三已老從動兩長';
+const PRICE = [['🍎', '蘋果', 25], ['🍌', '香蕉', 15], ['🍞', '麵包', 35], ['🥛', '牛奶', 30], ['🥚', '雞蛋', 10], ['🍚', '便當', 80], ['🍜', '湯麵', 60], ['🍉', '西瓜', 90], ['🧦', '襪子', 50], ['☂️', '雨傘', 120], ['📖', '筆記本', 45], ['🍅', '番茄', 20]];
+
+
+/* ---------- 題庫補充 ---------- */
+SENT.push(['弟弟', '在公園', '放', '風箏'], ['我', '用手機', '打電話', '給女兒'], ['爸爸', '每天', '騎車', '去上班'], ['小狗', '在門口', '等', '主人回家'],
+  ['早上起床後', '我', '先喝', '一杯', '溫開水'], ['吃完晚飯', '我們', '到巷口', '散步', '半小時'], ['星期天', '兒子', '開車', '載我們', '去海邊'], ['出門前', '要檢查', '門窗', '有沒有', '關好'], ['阿嬤', '每天下午', '在客廳', '看', '歌仔戲'],
+  ['天氣變冷了', '出門', '記得', '多穿', '一件', '外套'], ['里長', '通知大家', '明天早上', '在活動中心', '量', '血壓'], ['我', '把藥', '放在', '餐桌上', '才不會', '忘記吃'], ['老師', '教我們', '用手機', '拍照', '和', '傳訊息'], ['吃飽飯後', '我', '喜歡', '泡一壺茶', '和鄰居', '聊天']);
+ANALOGY.push(['春天', '播種', '秋天', '收成'], ['鞋子', '腳', '帽子', '頭'], ['飛機', '機場', '火車', '車站'], ['魚', '水裡', '鳥', '天空'], ['杯子', '喝水', '筷子', '夾菜'], ['哥哥', '弟弟', '姊姊', '妹妹'], ['稻米', '米飯', '黃豆', '豆漿'], ['理髮師', '剪頭髮', '廚師', '煮菜'], ['鼻子', '聞', '嘴巴', '吃'], ['冰箱', '冰', '烤箱', '烤'], ['星期一', '星期二', '一月', '二月'], ['樹', '森林', '水滴', '大海']);
+RIDD.push(['一個小姑娘，生在水中央，身穿粉紅衫，坐在綠船上', '荷花'], ['屋子方方，有門沒窗，屋外熱烘，屋裡結霜', '冰箱'], ['有頭沒有頸，身上冷冰冰，有翅不能飛，無腳也能行', '魚'], ['臉上亮光光，站在桌子上，你若把它看，它就照你樣', '鏡子'],
+  ['一物生得巧，地位比人高，戴上御風寒，脫下有禮貌', '帽子'], ['小小諸葛亮，獨坐中軍帳，擺下八卦陣，專捉飛來將', '蜘蛛'], ['紅口袋，綠口袋，有人怕，有人愛', '辣椒'], ['耳朵長，尾巴短，只吃菜，不吃飯', '兔子'], ['生在山上，賣到山下，一到水裡，就會開花', '茶葉'], ['獨木造高樓，沒瓦沒磚頭，人在水下走，水在人上流', '雨傘']);
+STEPS.push(['泡麵', ['燒開水', '打開泡麵的蓋子', '放入調味包', '倒入熱水蓋上蓋子', '等三分鐘後開動']], ['量血壓', ['坐下來休息五分鐘', '把壓脈帶套在手臂上', '按下開始鍵', '等機器量完', '把數字記在本子上']],
+  ['提款', ['把提款卡插進提款機', '輸入密碼', '選擇提款金額', '拿取現金', '取回提款卡']], ['洗碗', ['把剩菜倒掉', '用水沖一下碗盤', '用菜瓜布沾洗碗精刷洗', '用清水沖乾淨', '放到架子上晾乾']]);
+
+if (typeof module !== 'undefined') module.exports = { W, RNG };
+
+'use strict';
+/* ===== 計算（17） ===== */
+(() => {
+  const carry = (a, b) => { let c = 0, k = 0; while (a || b) { k = (a % 10 + b % 10 + k) > 9 ? 1 : 0; c += k; a = Math.floor(a / 10); b = Math.floor(b / 10); } return c; };
+  const borrow = (a, b) => { let c = 0, k = 0; while (a || b) { k = (a % 10 - k) < (b % 10) ? 1 : 0; c += k; a = Math.floor(a / 10); b = Math.floor(b / 10); } return c; };
+  const VS = L => lv(L, '--vw:8mm;--vf:21pt;--va:10mm', '--vw:8mm;--vf:21pt;--va:10mm', '--vw:9.5mm;--vf:24pt;--va:12mm');
+  const vsheet = (r, L, op) => {
+    const n = lv(L, 24, 20, 15), qs = [];
+    for (let i = 0; i < n; i++) qs.push(r.until(() => {
+      let a = L === 3 ? r.int(101, 989) : r.int(11, 89), b = L === 3 ? r.int(101, 989) : r.int(11, 89);
+      if (op === '-' && a < b) [a, b] = [b, a]; return [a, b];
+    }, ([a, b]) => a !== b && (op === '+' ? (a + b <= (L === 3 ? 999 : 99) && (L === 1 ? carry(a, b) === 0 : carry(a, b) > 0))
+      : (a - b >= (L === 3 ? 100 : 10) && (L === 1 ? borrow(a, b) === 0 : borrow(a, b) > 0)))));
+    return { body: Q(qs.map(([a, b]) => vert(a, b, op)), lv(L, 4, 4, 3), { fs: 11, tight: 1, st: VS(L) }), ans: A(qs.map(([a, b]) => op === '+' ? a + b : a - b)) };
+  };
+  W.add('calc', '直式加法', '易：二位數不進位 24 題｜中：二位數進位 20 題｜難：三位數進位 15 題', (r, L) => ({ tip: '從個位數開始算，把答案寫在橫線下面。' + (L > 1 ? '記得進位。' : ''), ...vsheet(r, L, '+') }));
+  W.add('calc', '直式減法', '易：二位數不退位 24 題｜中：二位數退位 20 題｜難：三位數退位 15 題', (r, L) => ({ tip: '從個位數開始算，把答案寫在橫線下面。' + (L > 1 ? '不夠減要向前一位借。' : ''), ...vsheet(r, L, '-') }));
+  W.add('calc', '直式乘法', '易：二位數乘 2–5、20 題｜中：二位數乘一位數 20 題｜難：三位數乘一位數 15 題', (r, L) => {
+    const qs = rep(lv(L, 20, 20, 15), () => [L === 3 ? r.int(102, 498) : r.int(11, lv(L, 24, 98, 0)), r.int(2, lv(L, 5, 9, 9))]);
+    return { tip: '從個位數開始乘，把答案寫在橫線下面。', body: Q(qs.map(([a, b]) => vert(a, b, '*')), lv(L, 4, 4, 3), { fs: 11, tight: 1, st: VS(L) }), ans: A(qs.map(([a, b]) => a * b)) };
+  });
+  W.add('calc', '橫式加減', '易：20 以內 36 題｜中：100 以內 26 題｜難：三個數加減混合 20 題', (r, L) => {
+    const qs = rep(lv(L, 36, 26, 20), () => {
+      const M = lv(L, 20, 100, 100);
+      if (L === 3) { const a = r.int(20, 80), b = r.int(5, 40), c = r.int(5, a + b - 1); return [`${a} + ${b} − ${c}`, a + b - c]; }
+      if (r() < .5) { const a = r.int(1, M - 2), b = r.int(1, M - a); return [`${a} + ${b}`, a + b]; }
+      const a = r.int(2, M), b = r.int(1, a - 1); return [`${a} − ${b}`, a - b];
+    });
+    return { tip: '算出答案，寫在框框裡。', body: Q(qs.map(q => N(q[0] + ' = ') + BX(lv(L, 13, 20, 20), 10)), lv(L, 3, 2, 2), { fs: lv(L, 16, 19, 19), tight: 1 }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('calc', '三個數連加', '易：一位數 30 題｜中：二位數（和 99 以內）20 題｜難：二位數（和超過 100）20 題', (r, L) => {
+    const qs = rep(lv(L, 30, 20, 20), () => r.until(() => rep(3, () => L === 1 ? r.int(2, 9) : r.int(11, lv(L, 0, 49, 89))), t => new Set(t).size === 3 && (L === 1 || (L === 2 ? t[0] + t[1] + t[2] <= 99 : t[0] + t[1] + t[2] > 100))));
+    return { tip: '從左邊算到右邊，把答案寫在框框裡。', body: Q(qs.map(t => N(t.join(' + ') + ' = ') + BX(lv(L, 13, 18, 20), 10.5)), lv(L, 3, 2, 2), { fs: lv(L, 16, 18, 18), tight: 1 }), ans: A(qs.map(t => t[0] + t[1] + t[2])) };
+  });
+  W.add('calc', '九九乘法', '易：2、5、10 的乘法 42 題｜中：全部九九乘法 45 題｜難：含填空（3 × □ = 12）45 題', (r, L) => {
+    const qs = rep(lv(L, 42, 45, 45), () => { const a = L === 1 ? r.pick([2, 5, 10]) : r.int(2, 9), b = r.int(1, 9); return L === 3 && r() < .5 ? [`${a} × ${BX(10, 9)} = ${a * b}`, b] : [`${a} × ${b} = ${BX(13, 9)}`, a * b]; });
+    return { tip: '背一背九九乘法，把答案寫在框框裡。', body: Q(qs.map(q => N(q[0])), 3, { fs: 17, tight: 1 }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('calc', '除法', '易：九九乘法內整除 30 題｜中：二位數除以一位數 20 題｜難：有餘數 16 題', (r, L) => {
+    const qs = rep(lv(L, 30, 20, 16), () => { const b = r.int(2, 9), q = L === 1 ? r.int(1, 9) : r.int(4, lv(L, 9, 19, 12)), m = L === 3 ? r.int(1, b - 1) : 0; return [b * q + m, b, q, m]; });
+    return { tip: L === 3 ? '算出商和餘數。' : '算出答案，寫在框框裡。', body: Q(qs.map(([a, b]) => N(`${a} ÷ ${b} = `) + BX(lv(L, 13, 16, 14), 10) + (L === 3 ? ' … ' + BX(11, 10) : '')), lv(L, 3, 2, 2), { fs: lv(L, 16, 20, 19), tight: 1 }), ans: A(qs.map(q => q[2] + (L === 3 ? ' 餘 ' + q[3] : ''))) };
+  });
+  W.add('calc', '算式填空', '易：10 以內加減 30 題｜中：100 以內加減 24 題｜難：含乘除 20 題', (r, L) => {
+    const bx = BX(lv(L, 11, 13, 13), 10), M = lv(L, 10, 100, 100);
+    const qs = rep(lv(L, 30, 24, 20), () => {
+      const t = r.int(0, L === 3 ? 5 : 3), a = r.int(1, M - 1), b = r.int(1, M - a), x = r.int(2, 9), y = r.int(2, 9);
+      return [[`${bx} + ${b} = ${a + b}`, a], [`${a} + ${bx} = ${a + b}`, b], [`${a + b} − ${bx} = ${a}`, b], [`${bx} − ${b} = ${a}`, a + b], [`${x} × ${bx} = ${x * y}`, y], [`${bx} ÷ ${x} = ${y}`, x * y]][t];
+    });
+    return { tip: '框框裡要填多少，算式才會對？', body: Q(qs.map(q => N(q[0])), lv(L, 3, 2, 2), { fs: lv(L, 16, 20, 20), tight: 1 }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('calc', '比大小', '易：100 以內的數 60 題｜中：三位數 60 題｜難：兩邊都是算式 26 題', (r, L) => {
+    const cs = lv(L, 9, 9, 11), circ = `<span class="circ" style="width:${cs}mm;height:${cs}mm;margin:0 1.5mm"></span>`;
+    const qs = rep(lv(L, 60, 60, 26), () => {
+      if (L === 3) { const a = r.int(5, 50), b = r.int(5, 50), c = r.int(5, 50), d = r() < .2 ? a + b - c : r.int(5, 50); return [`${a} + ${b}`, `${c} + ${Math.max(1, d)}`, a + b, c + Math.max(1, d)]; }
+      const a = r.int(lv(L, 1, 100, 0), lv(L, 99, 999, 0)), b = r() < .15 ? a : r() < .5 ? a + r.pick([-10, -1, 1, 10, 9, -9]) : r.int(lv(L, 1, 100, 0), lv(L, 99, 999, 0)); return [a, Math.max(1, b), a, Math.max(1, b)];
+    });
+    return { tip: '在圓圈裡填上 ＞、＜ 或 ＝。', body: Q(qs.map(q => N(q[0]) + circ + N(q[1])), lv(L, 4, 4, 2), { fs: lv(L, 15, 14.5, 18), tight: 1, st: 'gap:1mm 3mm' }), ans: A(qs.map(q => q[2] > q[3] ? '＞' : q[2] < q[3] ? '＜' : '＝')) };
+  });
+  W.add('calc', '加法金字塔', '易：三層 10 座｜中：四層 6 座｜難：四層、底層有空格要回推 6 座', (r, L) => {
+    const n = lv(L, 3, 4, 4), cnt = lv(L, 10, 6, 6), out = [], ans = [];
+    for (let k = 0; k < cnt; k++) {
+      const rows = [rep(n, () => r.int(1, lv(L, 9, 9, 15)))];
+      while (rows[0].length > 1) rows.unshift(rows[0].slice(1).map((v, i) => v + rows[0][i]));
+      const hide = L === 3 ? r.int(0, n - 1) : -1, s = 16;
+      out.push('<div class="pyr">' + rows.map((row, ri) => '<div>' + row.map((v, ci) => {
+        const show = ri === n - 1 ? ci !== hide : (L === 3 && ri === n - 2 && (ci === hide || ci === hide - 1));
+        return BX(s * 1.25, s * .8, show ? N(v) : '');
+      }).join('') + '</div>').join('') + '</div>');
+      ans.push('頂端 ' + rows[0][0]);
+    }
+    return { tip: '上面的數字＝下面相鄰兩個數字相加。把空格填滿。', body: Q(out, 2, { fs: 16, tight: 1, st: 'justify-items:center' }), ans: A(ans) };
+  });
+  W.add('calc', '魔方陣', '易：缺 3 格｜中：缺 4 格｜難：缺 5 格（各 6 題）', (r, L) => {
+    const base = [[2, 7, 6], [9, 5, 1], [4, 3, 8]], out = [], ans = [];
+    const lines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+    for (let k = 0; k < 6; k++) {
+      let p = base; for (let i = r.int(0, 3); i > 0; i--) p = rot(p); if (r() < .5) p = flip(p);
+      const add = r.int(0, lv(L, 3, 10, 20)), mul = L === 3 ? r.int(1, 3) : 1, f = p.flat().map(v => v * mul + add);
+      const hid = r.until(() => r.sample(rep(9, i => i), lv(L, 3, 4, 5)), h => {
+        const kn = new Set(rep(9, i => i).filter(i => !h.includes(i))); let ch = true;
+        while (ch) { ch = false; for (const l of lines) { const u = l.filter(i => !kn.has(i)); if (u.length === 1) { kn.add(u[0]); ch = true; } } }
+        return kn.size === 9;
+      });
+      out.push(`<div class="colx" style="align-items:center;gap:1.5mm"><div style="font-size:11pt">每一排加起來都是 <b class="nm">${f[0] + f[1] + f[2]}</b></div>` +
+        G(rep(3, i => rep(3, j => hid.includes(i * 3 + j) ? '' : f[i * 3 + j])), 19, 22, 'nmf thick') + '</div>');
+      ans.push(rep(3, i => f.slice(i * 3, i * 3 + 3).join(' ')).join(' / '));
+    }
+    return { tip: '每一橫排、直排、斜排的三個數字加起來都一樣。把空格填滿。', body: Q(out, 2, { fs: 12, tight: 1, st: 'justify-items:center' }), ans: A(ans) };
+  });
+  W.add('calc', '數列規律', '易：固定加一個數｜中：加減或乘 2｜難：交替、遞增差（各 12 題）', (r, L) => {
+    const mk = () => {
+      const t = L === 1 ? 0 : L === 2 ? r.int(0, 2) : r.int(3, 5), a = r.int(1, 20), k = r.pick(L === 1 ? [1, 2, 5, 10] : [3, 4, 6, 7, 8, 9, 11]);
+      if (t === 0) return rep(7, i => a + i * k);
+      if (t === 1) return rep(7, i => a + 6 * k - i * k);
+      if (t === 2) { const s = r.int(1, 7); return rep(7, i => s * 2 ** i); }
+      if (t === 3) { const k2 = r.int(1, 5); let v = a; return rep(7, i => { const o = v; v += i % 2 ? k2 : k; return o; }); }
+      if (t === 4) { let v = a, d = r.int(1, 3); return rep(7, () => { const o = v; v += d; d++; return o; }); }
+      const s = [r.int(1, 4), r.int(2, 6)]; while (s.length < 7) s.push(s[s.length - 1] + s[s.length - 2]); return s;
+    };
+    const seen = new Set(), qs = rep(12, () => r.until(mk, s => !seen.has(s.join()) && s[6] < 1000 && s[6] > 0)).map(s => (seen.add(s.join()), s));
+    qs.forEach((s, i) => { if (qs.findIndex(x => x.join() === s.join()) !== i) qs[i] = rep(7, k => s[0] + 1 + k * (i + 2)); });
+    return { tip: '找出數字的規律，把後面兩個數字填上去。', body: Q(qs.map(s => N(s.slice(0, 5).join('、') + '、') + BX(18, 10.5) + '、' + BX(18, 10.5)), 1, { fs: 19 }), ans: A(qs.map(s => s[5] + '、' + s[6])) };
+  });
+  W.add('calc', '連續運算鏈', '易：三步加減｜中：四步含乘法｜難：五步、數字較大（各 10 題）', (r, L) => {
+    const qs = rep(10, () => {
+      let v = r.int(2, lv(L, 10, 12, 30)); const st = v, ops = [];
+      for (let i = 0; i < lv(L, 3, 4, 5); i++) {
+        const o = r.pick(L === 1 ? ['+', '-'] : ['+', '-', '×']);
+        if (o === '×' && v <= 50) { const k = r.int(2, 3); ops.push('× ' + k); v *= k; }
+        else if (o === '-' && v > 3) { const k = r.int(1, Math.min(v - 1, 20)); ops.push('− ' + k); v -= k; }
+        else { const k = r.int(1, lv(L, 9, 15, 40)); ops.push('+ ' + k); v += k; }
+      }
+      const bw = lv(L, 17, 15, 13); return [BX(bw, 11, N(st)) + ops.map(o => `<span class="arr">${N(o)}<br>⟶</span>` + BX(bw, 11)).join(''), v];
+    });
+    return { tip: '照著箭頭上的指示一步一步算，把每一步的答案寫進框框。', body: Q(qs.map(q => q[0]), 1, { fs: lv(L, 20, 18, 15) }), ans: A(qs.map(q => '最後 ' + q[1])) };
+  });
+  W.add('calc', '算式連連看', '易：20 以內加法、兩組各 6 題｜中：100 以內加減、兩組各 7 題｜難：乘除、兩組各 8 題', (r, L) => {
+    const grp = () => { const n = lv(L, 6, 7, 8), used = new Set(), qs = [];
+      while (qs.length < n) {
+        const a = r.int(2, lv(L, 10, 60, 9)), b = r.int(2, lv(L, 10, 39, 9)), t = r() < .5;
+        const q = L === 1 ? [`${a} + ${b}`, a + b] : L === 2 ? (t ? [`${a} + ${b}`, a + b] : [`${a + b} − ${b}`, a]) : (t ? [`${a} × ${b}`, a * b] : [`${a * b} ÷ ${b}`, a]);
+        if (!used.has(q[1])) { used.add(q[1]); qs.push(q); }
+      } return qs; };
+    const g = rep(2, grp);
+    return { tip: '算出左邊的答案，用線連到右邊正確的數字。上下兩組都要做。', body: g.map((qs, k) => `<div class="mq">第 ${k + 1} 組</div>` + match(qs.map(q => N(q[0])), r.shuf(qs.map(q => q[1])).map(N), lv(L, 21, 20, 18))).join('<div class="sep"></div>'), ans: A(g.flat().map(q => q[1])) };
+  });
+  W.add('calc', '湊十圈圈看', '易：10×12 格｜中：13×16 格｜難：16×19 格（湊成 10）', (r, L) => {
+    const c = lv(L, 10, 13, 16), rw = lv(L, 12, 16, 19), g = rep(rw, () => rep(c, () => r.int(1, 9))); let cnt = 0;
+    for (let i = 0; i < rw; i++) for (let j = 0; j < c; j++) { if (j < c - 1 && g[i][j] + g[i][j + 1] === 10) cnt++; if (i < rw - 1 && g[i][j] + g[i + 1][j] === 10) cnt++; }
+    return { tip: '左右相鄰或上下相鄰、加起來剛好是 10 的兩個數字，用筆圈在一起。一個數字可以被圈不只一次。看看能找到幾組。', body: G(g, 172 / c, lv(L, 24, 19, 16), 'nmf', 200 / rw) + `<div class="big">我找到 ${B(24)} 組</div>`, ans: `共 ${cnt} 組` };
+  });
+  W.add('calc', '錢幣加總', '易：1、5、10 元｜中：加入 50 元｜難：加入 100、500 元鈔票（各 10 題）', (r, L) => {
+    const coin = v => v >= 100 ? `<span class="bill nm" style="width:22mm;height:12mm;font-size:11pt">${v}</span>` : `<span class="coin nm" style="--d:${{ 1: 11, 5: 12.5, 10: 14, 50: 16 }[v]}mm;font-size:11pt">${v}</span>`;
+    const qs = rep(10, () => { const c = rep(r.int(lv(L, 4, 5, 5), lv(L, 7, 8, 7)), () => r.pick(lv(L, [1, 5, 10], [1, 5, 10, 10, 50], [1, 5, 10, 50, 50, 100, 100, 500]))).sort((a, b) => b - a); return [c.map(coin).join(''), c.reduce((a, b) => a + b, 0)]; });
+    return { tip: '數一數每一題總共有多少錢。', body: Q(qs.map(q => `<span class="coins">${q[0]}</span><span style="margin-left:auto;white-space:nowrap">＝ ${B(20)} 元</span>`), 1, { fs: 16, st: 'justify-items:stretch' }), ans: A(qs.map(q => q[1] + ' 元')) };
+  });
+  W.add('calc', '購物算帳', '易：買兩樣｜中：有數量｜難：三樣並計算找零（各 8 題）', (r, L) => {
+    const shop = r.sample(PRICE, 6), qs = rep(8, () => {
+      const it = r.sample(shop, lv(L, 2, 2, 3)).map(p => [p, L === 1 ? 1 : r.int(1, 3)]), sum = it.reduce((a, [p, q]) => a + p[2] * q, 0), pay = [100, 200, 500, 1000].find(v => v >= sum);
+      return [`買 ${it.map(([p, q]) => `${p[1]} ${q} 個`).join('、')}，共 ${B(L === 3 ? 14 : 18)} 元` + (L === 3 ? `，付 ${pay} 找 ${B(14)} 元` : ''), sum + ' 元' + (L === 3 ? `，找 ${pay - sum} 元` : '')];
+    });
+    return {
+      tip: '先看上面的價目表，再算出每一題要付多少錢。',
+      body: `<div class="shop">${shop.map(p => `<div>${EM(p[0], 10)}<b>${p[1]}</b><span class="nm">${p[2]} 元</span></div>`).join('')}</div>` + Q(qs.map(q => q[0]), 1, { fs: lv(L, 15.5, 15, 12.5) }), ans: A(qs.map(q => q[1]))
+    };
+  });
+})();
+
+/* ===== 注意力（14） ===== */
+(() => {
+  const cancel = (r, L, pool, tg, cls = 'nmf') => {
+    const rows = lv(L, 14, 17, 21), cols = lv(L, 20, 24, 30), g = rep(rows, () => rep(cols, () => r() < .18 ? r.pick(tg) : r.pick(pool.filter(x => !tg.includes(x)))));
+    return { body: G(g, 172 / cols, lv(L, 18, 15, 12.5), 'nob ' + cls, 196 / rows) + `<div class="big">一共劃掉 ${B(22)} 個　　花了 ${B(22)} 秒</div>`, ans: tg.map(t => `「${t}」${g.flat().filter(x => x === t).length} 個`).join('，') };
+  };
+  W.add('attn', '數字刪除', '易：280 個字、找 1 個數字｜中：408 個字、找 2 個數字｜難：630 個字、找 2 個數字', (r, L) => {
+    const tg = r.sample(rep(10, i => i), L === 1 ? 1 : 2); return { tip: `從左到右、一行一行找，把所有的「${tg.join('」和「')}」劃掉。`, ...cancel(r, L, rep(10, i => i), tg) };
+  });
+  W.add('attn', '符號刪除', '易：280 個符號、找 1 種｜中：408 個、找 2 種｜難：630 個、找 2 種', (r, L) => {
+    const pool = '○△□☆◇♡＋✕'.split(''), tg = r.sample(pool, L === 1 ? 1 : 2); return { tip: `從左到右、一行一行找，把所有的「${tg.join('」和「')}」劃掉。`, ...cancel(r, L, pool, tg, '') };
+  });
+  W.add('attn', '相似字搜尋', '易：13×13｜中：16×17｜難：19×22', (r, L) => {
+    const [a, b] = r.pick(SIMCH).split(''), rows = lv(L, 13, 16, 19), cols = lv(L, 13, 17, 22), g = rep(rows, () => rep(cols, () => r() < .1 ? b : a));
+    return { tip: `這一頁大部分都是「${a}」，請把藏在裡面的「${b}」圈出來。`, body: G(g, 172 / cols, lv(L, 22, 18, 14), 'nob', 200 / rows) + `<div class="big">一共找到 ${B(22)} 個</div>`, ans: `共 ${g.flat().filter(x => x === b).length} 個「${b}」` };
+  });
+  W.add('attn', '每排找不同', '易：16 排、每排 12 個字｜中：18 排、16 個字｜難：20 排、20 個字（每排藏 1–3 個）', (r, L) => {
+    const cols = lv(L, 12, 16, 20), rows = lv(L, 16, 18, 20), ans = [];
+    const g = rep(rows, () => { const [a, b] = r.shuf(r.pick(SIMCH).split('')), ks = r.sample(rep(cols, i => i), r.int(1, 3)).sort((x, y) => x - y); ans.push('第 ' + ks.map(k => k + 1).join('、') + ' 個'); return rep(cols, i => ks.includes(i) ? b : a); });
+    return { tip: '每一排大部分是同一個字，但藏了 1 到 3 個長得很像的字。一排一排慢慢看，把不一樣的字全部圈出來。', body: G(g, 172 / cols, lv(L, 22, 18, 15), 'nob rowline', 215 / rows), ans: A(ans) };
+  });
+  W.add('attn', '舒爾特方格', '易：4×4｜中：5×5｜難：6×6（各 6 回，後 2 回倒著點）', (r, L) => {
+    const n = lv(L, 4, 5, 6), one = () => { const s = r.shuf(rep(n * n, i => i + 1)); return G(rep(n, i => s.slice(i * n, i * n + n)), 60 / n, lv(L, 24, 19, 15.5), 'nmf thick'); };
+    return { tip: `依照 1 到 ${n * n} 的順序，用手指一個一個點出來並唸出聲，每一回都計時。第 5、6 回改成從 ${n * n} 倒著點回 1。`, body: Q(rep(6, i => `<div class="colx" style="align-items:center;gap:1.5mm">${one()}<div style="font-size:12pt">第 ${i + 1} 回${i > 3 ? '（倒著點）' : ''}　${B(16)} 秒</div></div>`), 2, { nonum: 1, st: 'justify-items:center' }) };
+  });
+  const scatter = (r, n, w = 178, h = 232, d = 24) => { const p = []; let guard = 0; while (p.length < n && guard++ < 20000) { const c = [r.int(10, w - 10), r.int(10, h - 10)]; if (p.every(q => (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2 > d * d)) p.push(c); } return p; };
+  const dots = (pts, lab, R = 6.2, fs = 6.4, H = 232) => SVG(178, H, pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${R}" fill="#fff" stroke="#111" stroke-width=".8"/><text x="${p[0]}" y="${p[1] + fs * .36}" font-size="${fs}" font-weight="700" text-anchor="middle" font-family="Helvetica,Arial,'PingFang TC'">${lab[i]}</text>`).join(''), 178);
+  W.add('attn', '數字連線', '易：1–25｜中：1–50｜難：1–80', (r, L) => {
+    const n = lv(L, 25, 50, 80), p = scatter(r, n, 178, 232, lv(L, 30, 21, 16.5));
+    return { tip: `從 1 開始，依照順序用筆一路連到 ${p.length}。筆盡量不要離開紙。`, body: dots(p, rep(p.length, i => i + 1), lv(L, 7, 5.8, 4.9), lv(L, 7, 5.6, 4.6)) };
+  });
+  W.add('attn', '數字國字交替連線', '易：兩回，各連到「辛」｜中：兩回，各連到「癸」｜難：一回天干、一回十二生肖', (r, L) => {
+    const TG = '甲乙丙丁戊己庚辛壬癸', SX = '鼠牛虎兔龍蛇馬羊猴雞狗豬', sets = L === 1 ? [TG.slice(0, 8), TG.slice(0, 8)] : L === 2 ? [TG, TG] : [TG, SX];
+    const one = tg => { const k = tg.length, p = r.until(() => scatter(r, k * 2, 178, 100, 19), x => x.length === k * 2), lab = rep(k * 2, i => i % 2 ? tg[(i - 1) / 2] : i / 2 + 1); return dots(p, lab, 6.4, 6.4, 100); };
+    return { tip: '數字和國字輪流連：1 → 甲 → 2 → 乙 → 3 → 丙……一路連到最後一個字。上下兩回都要做。', body: sets.map((tg, i) => `<div class="colx" style="gap:1mm"><div style="font-size:11.5pt;font-weight:700">第 ${i + 1} 回　國字順序：${tg.split('').join(' ')}</div><div style="border:.3mm solid #999;border-radius:2mm;align-self:center">${one(tg)}</div></div>`).join('') };
+  });
+  W.add('attn', '符號替代', '易：5 種符號、84 格｜中：9 種、126 格｜難：9 種、160 格', (r, L) => {
+    const k = lv(L, 5, 9, 9), sy = r.sample('○△□☆◇♡＋✕＝∧⊥∥'.split(''), k), cols = lv(L, 12, 14, 16), rows = lv(L, 7, 9, 10);
+    const key = G([rep(k, i => i + 1), sy], 11, 17, 'nmf thick');
+    const g = rep(rows, () => rep(cols, () => r.int(1, k)));
+    return { tip: '先看上面的對照表，在每個數字下面的空格畫上對應的符號。越快越好，做完記下花了多久。', body: `<div style="align-self:center">${key}</div>` + g.map(row => G([row, row.map(() => '')], 172 / cols, lv(L, 18, 16, 14), 'nmf', lv(L, 11.5, 9.3, 8.4))).join(''), ans: '對照表：' + sy.map((s, i) => `${i + 1}=${s}`).join(' ') };
+  });
+  W.add('attn', '數圖形', '易：4 種、30 個｜中：5 種、45 個｜難：6 種、60 個', (r, L) => {
+    const k = lv(L, 4, 5, 6), ks = r.sample(rep(8, i => i), k), p = scatter(r, lv(L, 30, 45, 60), 178, 190, lv(L, 24, 19, 16)), cnt = rep(k, () => 0);
+    const s = p.map(q => { const i = r.int(0, k - 1); cnt[i]++; return shp(ks[i], q[0], q[1], lv(L, 8, 6.6, 5.6), 'none', 1.1); }).join('');
+    return { tip: '數一數每一種圖形各有幾個，把數量寫在下面。數過的可以打勾做記號。', body: SVG(178, 190, s, 178) + ROW(ks.map(i => shs(i, 10) + ' ' + BX(13, 12)), 3, 'justify-content:center;font-size:15pt'), ans: ks.map((i, j) => SHN[i] + ' ' + cnt[j]).join('，') };
+  });
+  W.add('attn', '找出一模一樣', '易：3×3、8 題｜中：4×4、8 題｜難：4×4 只差一格、9 題', (r, L) => {
+    const n = lv(L, 3, 4, 4), rows = lv(L, 8, 8, 9), s = lv(L, 7, 5.4, 4.8), ans = [];
+    const out = rep(rows, () => {
+      const p = pat(r, n), set = new Set([pkey(p)]), opts = [p]; while (opts.length < 4) { const q = tweak(r, p, L === 3 ? 1 : r.int(1, 2)); if (!set.has(pkey(q))) { set.add(pkey(q)); opts.push(q); } }
+      const sh = r.shuf(opts); ans.push('ABCD'[sh.indexOf(p)]);
+      return ROW([`<div class="model">${mini(p, s)}</div>`, ...sh.map((q, i) => `<div class="opt"><b>${'ABCD'[i]}</b>${mini(q, s)}</div>`)], 5, 'justify-content:space-between');
+    });
+    return { tip: '看最左邊框起來的圖，從右邊 A、B、C、D 裡找出和它一模一樣的，把代號圈起來。', body: out.join(''), ans: A(ans) };
+  });
+  W.add('attn', '兩串比一比', '易：5 碼數字 24 題｜中：7 碼數字 28 題｜難：9 碼英數混合 30 題', (r, L) => {
+    const len = lv(L, 5, 7, 9), ch = L === 3 ? '0123456789ABCDEFGHKMNPRSTUVWXYZ' : '0123456789', ans = [], sp = L === 3 ? 'letter-spacing:.3pt' : 'letter-spacing:1.2pt';
+    const qs = rep(lv(L, 24, 28, 30), () => { const a = rep(len, () => r.pick(ch.split(''))), b = a.slice(), same = r() < .45; if (!same) { const i = r.int(0, len - 1); b[i] = r.until(() => r.pick(ch.split('')), c => c !== a[i]); } ans.push(same ? '○' : '✕'); return `<span class="nm" style="${sp}">${a.join('')}</span><span class="nm" style="${sp};margin-left:${L === 3 ? 2.5 : 4}mm">${b.join('')}</span>` + BX(L === 3 ? 7 : 9, L === 3 ? 7 : 9); });
+    return { tip: '左右兩串完全一樣就在框裡畫 ○，有不一樣就畫 ✕。', body: Q(qs, 2, { fs: lv(L, 18, 16, 12), tight: 1, st: 'white-space:nowrap' }), ans: A(ans) };
+  });
+  W.add('attn', '依條件圈數字', '易：120 個數、圈出雙數｜中：168 個、圈出 3 的倍數｜難：224 個、圈出比 50 大的單數', (r, L) => {
+    const c = lv(L, 10, 12, 14), rw = lv(L, 12, 14, 16), g = rep(rw, () => rep(c, () => r.int(1, lv(L, 50, 99, 99)))), f = lv(L, v => v % 2 === 0, v => v % 3 === 0, v => v > 50 && v % 2 === 1);
+    return { tip: `把所有${lv(L, '「雙數」', '「3 的倍數」', '「比 50 大的單數」')}圈起來。`, body: G(g, 172 / c, lv(L, 20, 17, 15), 'nmf', 196 / rw) + `<div class="big">一共圈了 ${B(22)} 個</div>`, ans: `共 ${g.flat().filter(f).length} 個` };
+  });
+  W.add('attn', '箭頭和字一致', '易：48 格｜中：70 格｜難：96 格', (r, L) => {
+    const c = lv(L, 6, 7, 8), rw = lv(L, 8, 10, 12), ar = '↑↓←→', wd = '上下左右'; let cnt = 0;
+    const g = rep(rw, () => rep(c, () => { const a = r.int(0, 3), b = r() < .4 ? a : r.int(0, 3); if (a === b) cnt++; return `<span class="aw"><b>${ar[a]}</b>${wd[b]}</span>`; }));
+    return { tip: '每一格有一個箭頭和一個字。箭頭方向和字「一樣」的格子，請圈起來。', body: G(g, 172 / c, lv(L, 18, 16, 14), '', 196 / rw) + `<div class="big">一共圈了 ${B(22)} 格</div>`, ans: `共 ${cnt} 格` };
+  });
+  W.add('attn', '找出重複的數字', '易：14 排、每排 10 個｜中：16 排、12 個｜難：18 排、14 個', (r, L) => {
+    const c = lv(L, 10, 12, 14), ans = [];
+    const g = rep(lv(L, 14, 16, 18), () => { const s = r.sample(rep(90, i => i + 10), c - 1), d = r.pick(s); ans.push(d); return r.shuf(s.concat(d)); });
+    return { tip: '每一排裡有一個數字出現了兩次，把這兩個一樣的數字圈起來。', body: G(g, 172 / c, lv(L, 19, 16, 14), 'nmf nob rowline', 215 / g.length), ans: A(ans) };
+  });
+})();
+
+'use strict';
+/* ===== 記憶（10）：上半記憶、對摺後下半作答 ===== */
+(() => {
+  /* 延遲回想：記住 → 做一小段計算（干擾）→ 再回想，拉長到 5 分鐘以上 */
+  const delay = (r, L) => {
+    const qs = rep(lv(L, 12, 16, 16), () => { if (L === 3) { const a = r.int(11, 89), b = r.int(2, 9); return r() < .5 ? `${a} + ${b}` : `${a} − ${b}`; } const M = lv(L, 10, 20, 0); if (r() < .5) { const a = r.int(1, M - 1), b = r.int(1, M - a); return `${a} + ${b}`; } const a = r.int(2, M), b = r.int(1, a - 1); return `${a} − ${b}`; });
+    return `<div class="mmid"><div class="mlab">先別急著回答！把這幾題算完（大約 2 分鐘），再往下回想</div>${Q(qs.map(q => N(q + ' = ') + BX(10, 8)), 4, { fs: 14, nonum: 1, st: 'flex:none;gap:2.4mm 4mm' })}</div>`;
+  };
+  const add = (name, skill, gen) => W.add('mem', name, skill, (r, L) => { const o = gen(r, L); o.body = o.body.replace('<!--D-->', delay(r, L)); return o; });
+  add('圖形記憶', '易：記 4 個｜中：記 6 個｜難：記 8 個（含延遲回想）', (r, L) => {
+    const n = lv(L, 4, 6, 8), all = r.shuf(rep(8, i => [i, 0]).concat(rep(8, i => [i, 1]))), tg = all.slice(0, n), opts = r.shuf(all.slice(0, Math.min(16, n * 2 + 2)));
+    const d = ([k, f], mm) => shs(k, mm, f ? '#222' : 'none');
+    return { tip: '先記住上面的圖形（顏色也要記），再把紙往後摺，在下面把剛剛看過的圖形圈起來。', body: memo(ROW(tg.map(t => d(t, lv(L, 24, 20, 15))), 4, 'justify-content:center'), `<div class="mq">剛剛看過哪些？圈起來：</div>` + ROW(opts.map(t => d(t, 15)), 5, 'justify-content:center;flex-wrap:wrap')), ans: tg.map(([k, f]) => (f ? '黑色' : '白色') + SHN[k]).join('、') };
+  });
+  add('數字記憶', '易：4 位數｜中：6 位數｜難：8 位數（各 4 串，含延遲回想）', (r, L) => {
+    const n = lv(L, 4, 6, 8), qs = rep(4, () => rep(n, () => r.int(0, 9)).join(' '));
+    return { tip: '先記住上面四串數字，再把紙往後摺，在下面照順序寫出來。', body: memo(Q(qs.map(N), 1, { fs: lv(L, 27, 24, 21) }), Q(rep(4, () => B(130)), 1, { fs: 17 }), '每串看 20 秒'), ans: A(qs) };
+  });
+  add('詞語記憶', '易：記 6 個｜中：記 9 個｜難：記 12 個（含延遲回想）', (r, L) => {
+    const n = lv(L, 6, 9, 12), all = r.sample(ITEMS, n * 2), tg = all.slice(0, n), sh = r.shuf(all);
+    return { tip: '先唸一遍並記住上面的詞語，再把紙往後摺，在下面把剛剛看過的詞語圈起來。', body: memo(`<div class="words" style="font-size:${lv(L, 21, 18, 16)}pt;gap:2mm 4mm">${tg.map(t => `<span>${t.n}</span>`).join('')}</div>`, `<div class="mq">剛剛看過哪些詞？圈起來：</div><div class="words" style="font-size:${lv(L, 18, 16, 14)}pt;gap:2mm 3mm">${sh.map(t => `<span>${t.n}</span>`).join('')}</div>`), ans: tg.map(t => t.n).join('、') };
+  });
+  add('位置記憶', '易：3×3、3 個點｜中：4×4、5 個點｜難：5×5、7 個點（各 3 格，含延遲回想）', (r, L) => {
+    const n = lv(L, 3, 4, 5), k = lv(L, 3, 5, 7), s = lv(L, 17, 13, 10.5);
+    const gs = rep(3, () => { const on = r.sample(rep(n * n, i => i), k); return rep(n, i => rep(n, j => on.includes(i * n + j) ? '●' : '')); });
+    return { tip: '記住上面三個方格裡黑點的位置，再把紙往後摺，在下面的空方格畫出黑點。', body: memo(ROW(gs.map(g => G(g, s, s * 2, 'thick')), 6, 'justify-content:center'), ROW(gs.map(g => G(g.map(row => row.map(() => '')), s, 12, 'thick')), 6, 'justify-content:center')) };
+  });
+  add('購物清單記憶', '易：5 樣｜中：7 樣｜難：9 樣（含延遲回想）', (r, L) => {
+    const n = lv(L, 5, 7, 9), it = r.sample(ITEMS.filter(x => x.c === '水果' || x.c === '食物'), n + 2), buy = it.slice(0, n).map(x => [x, r.int(1, 5)]);
+    const qs = r.sample(buy, lv(L, 3, 4, 5)).map(([x, q]) => [`${x.n}買了幾個？ ${B(20)}`, q + ' 個']).concat(r.shuf([it[n], buy[0][0]]).map(x => [`有沒有買${x.n}？　☐ 有　☐ 沒有`, x === it[n] ? '沒有' : '有']));
+    return { tip: '想像你要去買東西。先記住上面的購物清單，再把紙往後摺，回答下面的問題。', body: memo(`<div class="list2" style="font-size:${lv(L, 18, 16, 14)}pt;gap:1.5mm 8mm">${buy.map(([x, q]) => `<div>${EM(x.e, lv(L, 9, 8, 7))} ${x.n} <b class="nm">${q}</b> 個</div>`).join('')}</div>`, Q(qs.map(q => q[0]), 1, { fs: 14.5 })), ans: A(qs.map(q => q[1])) };
+  });
+  add('配對記憶', '易：5 組｜中：7 組｜難：9 組（含延遲回想）', (r, L) => {
+    const n = lv(L, 5, 7, 9), it = r.sample(ITEMS, n), nums = r.sample(rep(9, i => i + 1).concat(rep(n, i => i + 10)), n), sh = r.shuf(rep(n, i => i));
+    const cell = (i, v) => `<div class="pair">${EM(it[i].e, lv(L, 13, 11.5, 10))}<span class="nm" style="font-size:16pt">${v}</span></div>`;
+    return { tip: '每個圖案配一個數字。先記住，再把紙往後摺，在下面寫出每個圖案的數字。', body: memo(ROW(rep(n, i => cell(i, nums[i])), 4, 'justify-content:center;flex-wrap:wrap'), ROW(sh.map(i => cell(i, BX(11, 10))), 4, 'justify-content:center;flex-wrap:wrap')), ans: sh.map(i => it[i].n + '=' + nums[i]).join('，') };
+  });
+  add('短文回憶', '易：4 題｜中：6 題｜難：7 題、內容較長（含延遲回想）', (r, L) => {
+    const who = r.pick(PEOPLE), t = r.pick(['早上八點', '早上九點半', '下午兩點', '下午四點']), place = r.pick(['市場', '超市', '水果攤', '雜貨店']), q = r.int(2, 6), f = r.pick(byCat('水果')).n, o = r.pick(['一瓶醬油', '一包米', '一盒雞蛋', '一條吐司']), cost = r.int(8, 45) * 10, meet = r.until(() => r.pick(PEOPLE), x => x !== who), wx = r.pick(['出大太陽', '下著小雨', '風很大', '天氣很涼爽']), by = r.pick(['走路', '騎腳踏車', '搭公車']);
+    const txt = `${who}今天${t}${L > 1 ? by : ''}去${place}，買了 ${q} 個${f}和${o}，一共花了 ${cost} 元。` + (L > 1 ? `回家的路上遇到${meet}，兩個人聊了一會兒。` : '') + (L > 2 ? `那天${wx}，${who}回到家已經快要吃飯了。` : '');
+    const qs = [['誰去買東西？', who], [`買了幾個${f}？`, q + ' 個'], ['一共花了多少錢？', cost + ' 元'], ['路上遇到誰？', meet], ['幾點出門的？', t], ['怎麼去的？', by], ['那天天氣怎麼樣？', wx]];
+    const use = L === 1 ? [0, 1, 2, 4] : L === 2 ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+    return { tip: '把上面的短文唸兩遍並記住，再把紙往後摺，回答下面的問題。', body: memo(`<p class="story" style="font-size:${lv(L, 19, 17, 15.5)}pt;line-height:1.6">${txt}</p>`, Q(use.map(i => qs[i][0] + ' ' + B(60)), 1, { fs: lv(L, 15, 14, 13) }), '唸兩遍'), ans: A(use.map(i => qs[i][1])) };
+  });
+  add('人物資料記憶', '易：3 個人｜中：4 個人｜難：5 個人（含延遲回想）', (r, L) => {
+    const n = lv(L, 3, 4, 5), ps = r.sample(PEOPLE, n), js = r.sample(JOBS, n), hs = r.sample(HOBBY, n);
+    const qs = r.shuf(rep(n, i => [`誰是${js[i]}？`, ps[i]]).concat(rep(n, i => [`${ps[i]}喜歡做什麼？`, hs[i]]))).slice(0, lv(L, 4, 6, 8));
+    return { tip: '記住每個人的職業和興趣，再把紙往後摺，回答下面的問題。', body: memo(G([['姓名', '職業', '興趣']].concat(rep(n, i => [ps[i], js[i], hs[i]])), 44, lv(L, 17, 15, 13.5), 'wide full slim'), Q(qs.map(q => q[0] + ' ' + B(40)), lv(L, 1, 2, 2), { fs: lv(L, 15, 13.5, 13), tight: 1 })), ans: A(qs.map(q => q[1])) };
+  });
+  add('順序記憶', '易：5 個｜中：6 個｜難：8 個（含延遲回想）', (r, L) => {
+    const n = lv(L, 5, 6, 8), it = r.sample(ITEMS, n), sh = r.shuf(rep(n, i => i)), mm = lv(L, 15, 13, 11);
+    return { tip: '記住上面圖案出現的順序，再把紙往後摺，在下面每個圖案的框裡寫上它是第幾個。', body: memo(ROW(it.map((x, i) => (i ? '<span class="arr2">→</span>' : '') + EM(x.e, mm)), 2, 'justify-content:center'), ROW(sh.map(i => `<div class="pair">${EM(it[i].e, mm)}${BX(12, 11)}</div>`), 5, 'justify-content:center;flex-wrap:wrap')), ans: sh.map(i => it[i].n + ' 第' + (i + 1)).join('，') };
+  });
+  add('生活號碼記憶', '易：2 組號碼｜中：3 組｜難：4 組（含延遲回想）', (r, L) => {
+    const d = k => rep(k, () => r.int(0, 9)).join('');
+    const all = [['女兒家的電話', `(02) 5550-${d(4)}`], ['要搭的公車', `${r.int(2, 9)}${d(2)} 號`], ['朋友家的門牌', `${r.pick(['中山', '和平', '民生', '光復'])}路 ${r.int(11, 299)} 號 ${r.int(2, 9)} 樓`], ['下次回診時間', `${r.int(1, 12)} 月 ${r.int(1, 28)} 日${r.pick(['上午', '下午'])} ${r.int(1, 11)} 點`]].slice(0, lv(L, 2, 3, 4));
+    return { tip: '記住上面的生活資訊（都是練習用的虛構號碼），再把紙往後摺，在下面寫出來。', body: memo(Q(all.map(a => `${a[0]}：<b class="nm">${a[1]}</b>`), 1, { fs: lv(L, 21, 19, 17), nonum: 1 }), Q(all.map(a => `${a[0]}：${B(90)}`), 1, { fs: 15.5, nonum: 1 })), ans: all.map(a => a[1]).join('；') };
+  });
+})();
+
+/* ===== 邏輯推理（14） ===== */
+(() => {
+  const sud = (name, n, br, bc, giv, per, s, fs) => W.add('logic', name, `易：提示 ${giv[0]} 格｜中：${giv[1]} 格｜難：${giv[2]} 格（每張 ${per} 題）`, (r, L) => {
+    const ps = rep(per, () => sudoku(r, n, br, bc, giv[L - 1]));
+    return { tip: `每一橫排、每一直排、每個粗線框裡，數字 1 到 ${n} 都只能出現一次。`, body: Q(ps.map(x => sudG(x.p, n, br, bc, s, fs)), per > 2 ? 2 : 1, { fs: 11, st: 'justify-items:center' }), ans: ps.map((x, i) => `<div class="ansg">(${i + 1})${sudG(x.s, n, br, bc, n > 6 ? 4.2 : 5, n > 6 ? 8 : 9, v => v, x.p)}</div>`).join('') };
+  });
+  sud('數獨 四宮格', 4, 2, 2, [9, 7, 5], 8, 13.5, 24);
+  sud('數獨 六宮格', 6, 2, 3, [20, 15, 12], 6, 11.8, 20);
+  sud('數獨 九宮格', 9, 3, 3, [44, 36, 30], 2, 11.6, 20);
+  W.add('logic', '圖形數獨', '易：提示 9 格｜中：7 格｜難：5 格（各 6 題）', (r, L) => {
+    const ks = r.sample(rep(8, i => i), 4), ps = rep(6, () => sudoku(r, 4, 2, 2, lv(L, 9, 7, 5)));
+    return { tip: `用 ${ks.map(k => shs(k, 6)).join(' ')} 四種圖形把空格畫滿：每一橫排、直排、粗線框裡，每種圖形只能出現一次。`, body: Q(ps.map(x => sudG(x.p, 4, 2, 2, 15, 12, v => v ? shs(ks[v - 1], 10.5) : '')), 2, { fs: 11, st: 'justify-items:center' }), ans: ps.map((x, i) => `<div class="ansg">(${i + 1})${sudG(x.s, 4, 2, 2, 6, 8, v => shs(ks[v - 1], 4.6), x.p)}</div>`).join('') };
+  });
+  W.add('logic', '圖形規律接龍', '易：兩個一組｜中：三個一組｜難：圖形和顏色一起變（各 12 題）', (r, L) => {
+    const ans = [], out = rep(12, () => {
+      const u = r.pick(lv(L, [[0, 1], [0, 0, 1], [0, 1, 1]], [[0, 1, 2], [0, 0, 1, 2], [0, 1, 1, 2], [0, 1, 0, 2]], [[0, 1, 2], [0, 1, 2, 3], [0, 1, 0, 2]])), ks = r.sample(rep(8, i => i), 4), fu = L === 3 ? r.pick([[0, 1], [0, 0, 1], [0, 1, 2]]) : [0];
+      const at = i => shs(ks[u[i % u.length]], 11.5, FILLS[fu[i % fu.length]]);
+      ans.push([7, 8, 9].map(i => (L === 3 ? ['白', '黑', '灰'][fu[i % fu.length]] || '' : '') + SHN[ks[u[i % u.length]]]).join('、'));
+      return rep(7, at).join('') + BX(12, 12) + BX(12, 12) + BX(12, 12);
+    });
+    return { tip: '找出圖形排列的規律，在最後三個框框裡畫出接下來的圖形。', body: Q(out, 1, { fs: 12 }), ans: A(ans) };
+  });
+  W.add('logic', '圖形矩陣推理', '易：圖形與數量｜中：圖形輪替｜難：圖形、數量、顏色一起變（各 6 題）', (r, L) => {
+    const ans = [], cell = (k, n, f, mm = 4.3) => `<span class="mc">${rep(n, () => shs(k, mm, FILLS[f])).join('')}</span>`;
+    const out = rep(6, () => {
+      const ks = r.sample(rep(8, i => i), 3), fs = r.shuf([0, 1, 2]);
+      const at = (i, j) => L === 1 ? [ks[i], j + 1, 0] : L === 2 ? [ks[(i + j) % 3], i + 1, 0] : [ks[(i + j) % 3], j + 1, fs[i]];
+      const right = at(2, 2), opts = [right], seen = new Set([right.join()]);
+      while (opts.length < 4) { const o = [r.pick(ks), r.int(1, 3), L === 3 ? r.int(0, 2) : 0]; if (!seen.has(o.join())) { seen.add(o.join()); opts.push(o); } }
+      const sh = r.shuf(opts); ans.push('ABCD'[sh.indexOf(right)]);
+      return ROW([G(rep(3, i => rep(3, j => i === 2 && j === 2 ? '<b style="font-size:17pt">？</b>' : cell(...at(i, j)))), 16, 10, 'thick'),
+        `<div class="colx" style="gap:1.6mm">${sh.map((o, i) => `<div class="opt2" style="min-width:24mm;min-height:10mm;font-size:12pt;padding:.8mm 2mm;gap:2mm"><b>${'ABCD'[i]}</b>${cell(...o)}</div>`).join('')}</div>`], 3, 'justify-content:center');
+    });
+    return { tip: '觀察九宮格裡橫排和直排的變化規律，從右邊選出「？」應該放哪一個，把代號圈起來。', body: Q(out, 2, { fs: 11, tight: 1, st: 'justify-items:center' }), ans: A(ans) };
+  });
+  W.add('logic', '行列和填數', '易：3×3 缺 2 格｜中：3×3 缺 4 格｜難：4×4 缺 6 格（各 6 題）', (r, L) => {
+    const n = lv(L, 3, 3, 4), k = lv(L, 2, 4, 6), ans = [], s = lv(L, 16, 16, 13);
+    const out = rep(6, () => {
+      const g = rep(n, () => rep(n, () => r.int(1, 9)));
+      const hid = r.until(() => r.sample(rep(n * n, i => i), k), h => { const u = new Set(h); let ch = true; while (ch) { ch = false; for (let i = 0; i < n; i++) { const a = rep(n, j => i * n + j).filter(x => u.has(x)), b = rep(n, j => j * n + i).filter(x => u.has(x)); if (a.length === 1) { u.delete(a[0]); ch = true; } if (b.length === 1) { u.delete(b[0]); ch = true; } } } return u.size === 0; });
+      ans.push(hid.slice().sort((a, b) => a - b).map(i => g[Math.floor(i / n)][i % n]).join('、'));
+      const rows = g.map((row, i) => row.map((v, j) => hid.includes(i * n + j) ? '' : v).concat({ t: row.reduce((a, b) => a + b), k: 'sum' }));
+      rows.push(rep(n, j => ({ t: g.reduce((a, row) => a + row[j], 0), k: 'sum' })).concat({ t: '', k: 'none' }));
+      return G(rows, s, lv(L, 19, 19, 16), 'nmf');
+    });
+    return { tip: '灰色格子是那一排（橫的或直的）數字的總和。把空格裡的數字算出來。', body: Q(out, 2, { fs: 12, st: 'justify-items:center' }), ans: A(ans) + '（由左到右、由上到下）' };
+  });
+  W.add('logic', '踩地雷填數', '易：5×5｜中：6×6｜難：7×7（各 4 題）', (r, L) => {
+    const n = lv(L, 5, 6, 7), s = lv(L, 15, 13, 11), ans = [];
+    const out = rep(4, () => {
+      const m = new Set(r.sample(rep(n * n, i => i), lv(L, 6, 9, 13))), cnt = (i, j) => { let c = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const y = i + a, x = j + b; if ((a || b) && y >= 0 && y < n && x >= 0 && x < n && m.has(y * n + x)) c++; } return c; };
+      ans.push(rep(n, i => rep(n, j => m.has(i * n + j) ? '●' : cnt(i, j)).join('')).join(' / '));
+      return G(rep(n, i => rep(n, j => m.has(i * n + j) ? '●' : '')), s, s * 1.8, 'thick');
+    });
+    return { tip: '● 是地雷。在每個空格寫上它周圍八格（上下左右和斜角）一共有幾顆地雷，沒有就寫 0。', body: Q(out, 2, { fs: 12, st: 'justify-items:center' }), ans: A(ans) };
+  });
+  W.add('logic', '數字蛇', '易：4×4、提示多｜中：5×5｜難：5×5、提示少（各 4 題）', (r, L) => {
+    const n = lv(L, 4, 5, 5), s = lv(L, 18, 15.5, 15.5), ans = [];
+    const path = () => { const g = rep(n, () => rep(n, () => 0)); let steps = 0; const go = (y, x, k) => { g[y][x] = k; if (k === n * n) return true; if (++steps > 4000) { g[y][x] = 0; return false; } for (const [dy, dx] of r.shuf([[1, 0], [-1, 0], [0, 1], [0, -1]])) { const Y = y + dy, X = x + dx; if (Y >= 0 && Y < n && X >= 0 && X < n && !g[Y][X] && go(Y, X, k + 1)) return true; } g[y][x] = 0; return false; }; for (let t = 0; t < 60; t++) { steps = 0; if (go(r.int(0, n - 1), r.int(0, n - 1), 1)) return g; g.forEach(row => row.fill(0)); } return rep(n, i => rep(n, j => i % 2 ? i * n + n - j : i * n + j + 1)); };
+    const out = rep(4, () => { const g = path(), keep = lv(L, .6, .48, .36); ans.push(g.map(row => row.join(' ')).join(' / ')); return G(g.map(row => row.map(v => v === 1 || v === n * n || r() < keep ? v : '')), s, lv(L, 24, 20, 20), 'nmf thick'); });
+    return { tip: `把 1 到 ${n * n} 填滿：相鄰的兩個數字（例如 4 和 5）一定要上下或左右相連，像一條蛇一樣。`, body: Q(out, 2, { fs: 12, st: 'justify-items:center' }), ans: A(ans) };
+  });
+  W.add('logic', '找出不同類', '易：圖加字、4 選 1｜中：圖加字、5 選 1｜難：只有文字、6 選 1（各 14 題，並寫出類別）', (r, L) => {
+    const ans = [], out = rep(14, () => { const [a, b] = r.sample(ICATS, 2), k = lv(L, 3, 4, 5), it = r.shuf(r.sample(byCat(a), k).concat(r.sample(byCat(b), 1))), odd = it.find(x => x.c === b); ans.push(`${odd.n}（${a}）`);
+      return `<div class="row" style="width:100%;gap:2mm;flex-wrap:nowrap">${it.map(x => `<span class="chip" style="padding:.8mm 2mm">${L < 3 ? EM(x.e, lv(L, 7.5, 6.5, 0)) : ''}${x.n}</span>`).join('')}<span style="margin-left:auto;white-space:nowrap">其他是 ${B(18)}</span></div>`; });
+    return { tip: '每一排裡有一個和其他的不同類，把它圈起來；再想一想其他幾個是哪一類（例如：水果），寫在右邊橫線上。', body: Q(out, 1, { fs: lv(L, 14.5, 13, 14.5), st: 'justify-items:stretch' }), ans: A(ans) };
+  });
+  W.add('logic', '詞語類比', '易：3 選 1｜中：4 選 1｜難：自己寫答案（各 12 題）', (r, L) => {
+    const qs = r.sample(ANALOGY, 12), out = qs.map(q => `${q[0]} → ${q[1]}　　${q[2]} → ` + (L === 3 ? B(26) : '（　）　' + r.shuf([q[3]].concat(r.sample([...new Set(ANALOGY.map(x => x[3]))].filter(x => x !== q[3] && x !== q[1]), lv(L, 2, 3, 0)))).map((o, i) => `${'①②③④'[i]}${o}`).join(' ')));
+    return { tip: '想一想前面兩個詞的關係，後面兩個詞也要有一樣的關係。', body: Q(out, 1, { fs: lv(L, 16, 15, 18) }), ans: A(qs.map(q => q[3])) };
+  });
+  W.add('logic', '數字排大小', '易：5 個、20 以內｜中：6 個、100 以內｜難：8 個、1000 以內（各 10 題）', (r, L) => {
+    const k = lv(L, 5, 6, 8), qs = rep(10, () => r.sample(rep(lv(L, 20, 99, 999), i => i + 1), k)), bw = lv(L, 18, 16, 14);
+    return { tip: '把每一題的數字「由小到大」重新排好，寫在下面的框框裡。', body: Q(qs.map(s => `<div class="colx" style="gap:1mm"><div class="nm" style="letter-spacing:1pt">${s.join('、')}</div><div>${rep(k, i => BX(bw, 8.5) + (i < k - 1 ? '＜' : '')).join('')}</div></div>`), 1, { fs: lv(L, 17, 16, 14.5) }), ans: A(qs.map(s => s.slice().sort((a, b) => a - b).join('<'))) };
+  });
+  W.add('logic', '圖案代表多少', '易：兩種圖案｜中：三種圖案｜難：三種、含減法（各 6 題）', (r, L) => {
+    const ans = [], out = rep(6, () => {
+      const it = r.sample(ITEMS.slice(0, 18), 3), v = r.sample(rep(9, i => i + 1), 3), e = i => EM(it[i].e, 7.5);
+      const eq = [`${e(0)} + ${e(0)} = ${N(v[0] * 2)}`, `${e(0)} + ${e(1)} = ${N(v[0] + v[1])}`];
+      if (L > 1) eq.push(L === 3 ? (v[2] > v[1] ? `${e(2)} − ${e(1)} = ${N(v[2] - v[1])}` : `${e(1)} − ${e(2)} = ${N(v[1] - v[2])}`) : `${e(1)} + ${e(2)} = ${N(v[1] + v[2])}`);
+      const n = L === 1 ? 2 : 3; ans.push(rep(n, i => it[i].n + '=' + v[i]).join('，'));
+      return `<div class="eqs" style="padding:2mm 3mm;width:76mm;box-sizing:border-box">${eq.map(x => `<div>${x}</div>`).join('')}<div class="eqa">${rep(n, i => `${e(i)} = ${BX(8, 9)}`).join('')}</div></div>`;
+    });
+    return { tip: '同一題裡，一樣的圖案代表一樣的數字。推算出每個圖案是多少。', body: Q(out, 2, { fs: 15, tight: 1 }), ans: A(ans) };
+  });
+  W.add('logic', '線索推理', '易：3 人、線索直接、4 題｜中：3 人、要用刪去法、4 題｜難：4 人、3 題', (r, L) => {
+    const n = lv(L, 3, 3, 4), ans = [];
+    const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map(p => [x, ...p]));
+    const out = rep(lv(L, 4, 4, 3), () => {
+      const ps = r.sample(PEOPLE, n), it = r.sample(byCat('水果'), n), sol = r.shuf(rep(n, i => i));
+      const pool = r.shuf(rep(n, i => rep(n, j => [i, j, sol[i] === j])).flat().filter(c => L === 1 ? true : !c[2] || r() < .3)), cl = [], all = perms(rep(n, i => i));
+      const fit = () => all.filter(p => cl.every(([i, j, y]) => (p[i] === j) === y));
+      for (const c of pool) { if (fit().length === 1) break; const before = fit().length; cl.push(c); if (fit().length === before) cl.pop(); }
+      ans.push(ps.map((p, i) => p + '－' + it[sol[i]].n).join('，'));
+      return `<div class="clue" style="padding:2mm 5mm"><ol style="font-size:14pt;line-height:1.5">${cl.map(([i, j, y]) => `<li>${ps[i]}${y ? '喜歡' : '不喜歡'}${it[j].n}。</li>`).join('')}</ol>` +
+        G([[''].concat(it.map(x => EM(x.e, 5.5) + '<br>' + x.n))].concat(ps.map(p => [p].concat(rep(n, () => '')))), lv(L, 25, 25, 21), 12.5, 'thick', lv(L, 10.5, 10.5, 11)) + '</div>';
+    });
+    return { tip: `每個人喜歡的水果都不一樣。看線索，在表格裡把不可能的打 ✕、確定的打 ○，找出每個人喜歡什麼。`, body: out.join(''), ans: A(ans) };
+  });
+})();
+
+'use strict';
+/* ===== 視覺空間（14） ===== */
+(() => {
+  const dotgrid = (n, c, segs) => { let s = ''; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) s += `<circle cx="${j * c + c / 2}" cy="${i * c + c / 2}" r="1.1"/>`; if (segs) s += `<polyline points="${segs.map(p => `${p[0] * c + c / 2},${p[1] * c + c / 2}`).join(' ')}" fill="none" stroke="#111" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>`; return s; };
+  W.add('vis', '點格仿畫', '易：4×4 點｜中：5×5 點｜難：6×6 點、線段多（各 6 題）', (r, L) => {
+    const n = lv(L, 4, 5, 6), k = lv(L, 5, 8, 12), c = 14, w = n * c, mm = 46;
+    const fig = () => { const p = [[r.int(0, n - 1), r.int(0, n - 1)]]; let g = 0; while (p.length <= k && g++ < 400) { const q = [r.int(0, n - 1), r.int(0, n - 1)], l = p[p.length - 1]; if ((q[0] !== l[0] || q[1] !== l[1]) && !p.some(x => x[0] === q[0] && x[1] === q[1])) p.push(q); } return p; };
+    return { tip: '看上面的圖，在它下面的點點上畫出一模一樣的圖形。', body: Q(rep(6, () => `<div class="colx" style="align-items:center;gap:1mm">${SVG(w, w, dotgrid(n, c, fig()), mm)}<span style="font-size:13pt;font-weight:700">↓</span><div style="border:.3mm solid #bbb;border-radius:2mm">${SVG(w, w, dotgrid(n, c), mm)}</div></div>`), 3, { nonum: 1, st: 'justify-items:center' }) };
+  });
+  W.add('vis', '對稱畫', '易：6×6、6 題｜中：8×8、6 題｜難：10×10、4 題', (r, L) => {
+    const n = lv(L, 6, 8, 10), s = lv(L, 10.5, 8.2, 8);
+    const one = () => { const h = pat(r, n, .45).map(row => row.slice(0, n / 2)); return G(h.map(row => row.map(v => ({ k: v ? 'on' : '' })).concat(rep(n / 2, i => ({ k: i === 0 ? 'axis' : '' })))), s, 8, 'mini'); };
+    return { tip: '中間的粗線是鏡子。把左邊塗黑的格子，在右邊對稱的位置也塗黑，完成左右對稱的圖。', body: Q(rep(lv(L, 6, 6, 4), one), 2, { nonum: 1, st: 'justify-items:center' }) };
+  });
+  W.add('vis', '格子著色仿畫', '易：5×5｜中：6×6｜難：8×8（各 6 題）', (r, L) => {
+    const n = lv(L, 5, 6, 8), s = lv(L, 9.6, 8, 6);
+    return { tip: '看上面的圖，在它下面的空白格子裡塗出一模一樣的圖案。', body: Q(rep(6, () => { const p = pat(r, n, .4); return `<div class="colx" style="align-items:center;gap:1mm">${mini(p, s)}<span style="font-size:13pt;font-weight:700">↓</span>${mini(p.map(row => row.map(() => 0)), s)}</div>`; }), 3, { nonum: 1, st: 'justify-items:center' }) };
+  });
+  const pick4 = (r, n, rows, s, good, bad, ans) => rep(rows, () => {
+    let p, g, opts;
+    for (let t = 0; t < 80; t++) { p = pat(r, n, .5); g = good(p); const fam = new Set([p, rot(p), rot(rot(p)), rot(rot(rot(p)))].map(pkey)); if (fam.size < 4 || fam.has(pkey(flip(p)))) continue; opts = [g]; const seen = new Set(good.all ? good.all(p).map(pkey) : [pkey(g)]); let gd = 0; while (opts.length < 4 && gd++ < 200) { const q = bad(p); if (!seen.has(pkey(q))) { seen.add(pkey(q)); opts.push(q); } } if (opts.length === 4) break; }
+    const sh = r.shuf(opts); ans.push('ABCD'[sh.indexOf(g)]);
+    return ROW([`<div class="model">${mini(p, s)}</div>`, ...sh.map((q, i) => `<div class="opt"><b>${'ABCD'[i]}</b>${mini(q, s)}</div>`)], 7, 'justify-content:space-between');
+  });
+  W.add('vis', '圖形旋轉辨識', '易：3×3、7 題｜中：3×3、8 題｜難：4×4、9 題', (r, L) => {
+    const ans = [], n = lv(L, 3, 3, 4), rk = (p, k) => { for (; k > 0; k--) p = rot(p); return p; };
+    const good = p => rk(p, r.int(1, 3)); good.all = p => [p, rot(p), rk(p, 2), rk(p, 3)];
+    const body = pick4(r, n, lv(L, 7, 8, 9), lv(L, 7.4, 7, 4.8), good, p => r() < .5 ? rk(flip(p), r.int(0, 3)) : tweak(r, rk(p, r.int(1, 3)), 1), ans).join('');
+    return { tip: '把最左邊的圖「轉動」之後，會變成右邊哪一個？把代號圈起來。（只能轉，不能翻面）', body, ans: A(ans) };
+  });
+  W.add('vis', '鏡中影像辨識', '易：3×3、7 題｜中：3×3、8 題｜難：4×4、9 題', (r, L) => {
+    const ans = [], n = lv(L, 3, 3, 4), good = p => flip(p);
+    const body = pick4(r, n, lv(L, 7, 8, 9), lv(L, 7.4, 7, 4.8), good, p => r() < .4 ? rot(p) : r() < .5 ? flip(p).reverse() : tweak(r, flip(p), 1), ans).join('');
+    return { tip: '把鏡子立在最左邊圖的右側，鏡子裡看到的會是右邊哪一個？把代號圈起來。', body, ans: A(ans) };
+  });
+  W.add('vis', '方塊數一數', '易：2×2 底、最高 3 層、12 題｜中：3×3 底、最高 3 層、12 題｜難：3×3 底、最高 4 層、9 題', (r, L) => {
+    const n = lv(L, 2, 3, 3), H = lv(L, 3, 3, 4), ans = [], a = 10, mm = lv(L, 52, 50, 50);
+    const one = () => {
+      const h = rep(n, () => rep(n, () => r.int(0, H))); h[0][0] = Math.max(1, h[0][0]); let s = '', tot = 0;
+      for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) for (let z = 0; z < h[x][y]; z++) { tot++; const X = 60 + (x - y) * a * .87, Y = 28 + (x + y) * a * .5 - z * a + H * a; const P = (l) => l.map(([dx, dy]) => (X + dx * a * .87).toFixed(1) + ',' + (Y + dy * a).toFixed(1)).join(' ');
+        s += `<polygon points="${P([[0, -1], [1, -.5], [0, 0], [-1, -.5]])}" fill="#fff" stroke="#111" stroke-width=".7" stroke-linejoin="round"/><polygon points="${P([[-1, -.5], [0, 0], [0, 1], [-1, .5]])}" fill="#bbb" stroke="#111" stroke-width=".7" stroke-linejoin="round"/><polygon points="${P([[1, -.5], [0, 0], [0, 1], [1, .5]])}" fill="#777" stroke="#111" stroke-width=".7" stroke-linejoin="round"/>`; }
+      ans.push(tot + ' 個'); return `<div class="colx" style="align-items:center">${SVG(120, 50 + H * a + n * a, s, mm)}<div style="font-size:12.5pt">共 ${B(14)} 個</div></div>`;
+    };
+    return { tip: '數一數每一堆有幾個方塊。被擋住看不到的方塊也要算（上面的方塊下面一定有方塊撐著）。', body: Q(rep(lv(L, 12, 12, 9), one), 3, { fs: 11, tight: 1, st: 'justify-items:center;gap:1mm 2mm' }), ans: A(ans) };
+  });
+  W.add('vis', '重疊圖形辨識', '易：3 個重疊｜中：4 個｜難：5 個（各 8 題）', (r, L) => {
+    const k = lv(L, 3, 4, 5), ans = [];
+    const one = () => { const ks = r.sample(rep(8, i => i), k); ans.push(ks.map(i => SHN[i]).join('、')); return `<div class="colx" style="align-items:center;gap:1mm">${SVG(70, 56, ks.map(i => shp(i, 35 + r.int(-9, 9), 28 + r.int(-6, 6), r.int(15, 21), 'none', 1.2)).join(''), 50)}<div>${rep(8, i => shs(i, 6.3)).join(' ')}</div></div>`; };
+    return { tip: '上面有幾個圖形疊在一起。看看是哪幾個，在下面一排圖形裡把它們圈出來。', body: Q(rep(8, one), 2, { fs: 11, tight: 1, st: 'justify-items:center' }), ans: A(ans) };
+  });
+  W.add('vis', '線條追蹤', '易：4 條線｜中：5 條線｜難：6 條線（各 3 題）', (r, L) => {
+    const n = lv(L, 4, 5, 6), ans = [], H = 70, sp = (H - 20) / (n - 1), bs = Math.min(12, sp - 1.5), y = i => 10 + i * sp;
+    const one = () => { const pm = r.until(() => r.shuf(rep(n, i => i)), p => p.some((v, i) => v !== i)); ans.push(pm.map((v, i) => 'ABCDEF'[i] + '→' + (v + 1)).join(' '));
+      let s = ''; pm.forEach((v, i) => { const m1 = y(r.int(0, n - 1)), m2 = y(r.int(0, n - 1)); s += `<path d="M20 ${y(i)} C70 ${m1}, 100 ${m2}, 158 ${y(v)}" fill="none" stroke="#111" stroke-width="1"/><text x="9" y="${y(i) + 3.4}" font-size="9.5" font-weight="700" text-anchor="middle">${'ABCDEF'[i]}</text><rect x="161" y="${y(i) - bs / 2}" width="${bs}" height="${bs}" fill="none" stroke="#111" stroke-width=".7"/>`; });
+      return SVG(180, H, s, 172); };
+    return { tip: '用眼睛（或手指）沿著線走，看每個字母的線通到右邊哪個框，把字母寫進那個框框裡。', body: ROW(rep(3, one), 0, 'flex-direction:column;align-items:center;gap:6mm'), ans: A(ans) + '（數字＝右邊由上往下第幾個框）' };
+  });
+  W.add('vis', '迷宮', '易：13×8 兩座｜中：18×11 兩座｜難：24×30 一大座', (r, L) => ({ tip: '從左上角的「起」走到右下角的「終」。先用眼睛找路，再用筆畫出來，盡量不要碰到牆。' + (L < 3 ? '兩座迷宮都要走完。' : ''), body: `<div class="colx" style="align-items:center;gap:6mm">${L === 3 ? maze(r, 24, 30, 166) : rep(2, () => maze(r, lv(L, 13, 18, 0), lv(L, 8, 11, 0), 164)).join('')}</div>` }));
+  W.add('vis', '座標定位', '易：6×6、18 題｜中：7×7、24 題｜難：8×8、28 題', (r, L) => {
+    const n = lv(L, 6, 7, 8), k = lv(L, 18, 24, 28), s = lv(L, 17, 15.5, 14), cells = r.sample(rep(n * n, i => i), k), sy = L === 1 ? '○△✕' : '○△✕□☆', m = sy.length;
+    const qs = cells.map((c, i) => `在 <b class="nm">${'ABCDEFGH'[c % n]}${Math.floor(c / n) + 1}</b> 畫 ${sy[i % m]}`);
+    const grid = G([[{ t: '', k: 'none' }].concat(rep(n, j => ({ t: 'ABCDEFGH'[j], k: 'none' })))].concat(rep(n, i => [{ t: i + 1, k: 'none' }].concat(rep(n, () => '')))), s, 14, 'nmf');
+    return { tip: '英文字母是直排、數字是橫排。照下面的指示，一題一題在正確的格子裡畫上符號。', body: `<div style="align-self:center;margin-right:${s}mm">${grid}</div>` + Q(qs, lv(L, 3, 4, 4), { fs: lv(L, 17, 15.5, 14.5), tight: 1, st: 'gap:1mm 3mm' }), ans: cells.map((c, i) => 'ABCDEFGH'[c % n] + (Math.floor(c / n) + 1) + sy[i % m]).join(' ') };
+  });
+  W.add('vis', '照指令走格子', '易：6×6、8 步｜中：8×8、10 步｜難：10×10、12 步（各 3 題）', (r, L) => {
+    const n = lv(L, 6, 8, 10), k = lv(L, 8, 10, 12), c = 10, ans = [];
+    const one = () => { let x = r.int(1, n - 2), y = r.int(1, n - 2); const sx = x, sy = y, st = []; let last = -1;
+      for (let i = 0; i < k; i++) { const o = r.until(() => { const d = r.int(0, 3), m = r.int(1, 3); return [d, m]; }, ([d, m]) => { const X = x + [0, 0, -1, 1][d] * m, Y = y + [-1, 1, 0, 0][d] * m; return d !== last && (d ^ 1) !== last && X >= 0 && X <= n && Y >= 0 && Y <= n; }); last = o[0]; x += [0, 0, -1, 1][o[0]] * o[1]; y += [-1, 1, 0, 0][o[0]] * o[1]; st.push('↑↓←→'[o[0]] + o[1]); }
+      let s = ''; for (let i = 0; i <= n; i++) s += `<path d="M0 ${i * c}H${n * c}M${i * c} 0V${n * c}" stroke="#999" stroke-width=".4"/>`;
+      ans.push((`終點在起點${x - sx === 0 ? '' : (x > sx ? '右' : '左') + Math.abs(x - sx) + '格'}${y - sy === 0 ? '' : (y > sy ? '下' : '上') + Math.abs(y - sy) + '格'}`).replace(/起點$/, '起點（回到原位）'));
+      return ROW([SVG(n * c + 4, n * c + 4, `<g transform="translate(2 2)">${s}<circle cx="${sx * c}" cy="${sy * c}" r="2.2"/></g>`, 70), `<div class="steps nm" style="display:grid;grid-template-columns:repeat(4,auto);gap:3mm 3mm;font-size:18pt">${st.map((t, i) => `<span><small style="font-size:8pt;font-weight:500;color:#666">${i + 1} </small>${t}</span>`).join('')}</div>`], 8, 'justify-content:center'); };
+    return { tip: '從黑點出發，照右邊的指令依序沿著格線畫線。例如「→3」是往右走 3 格，「↑2」是往上走 2 格。', body: rep(3, one).join(''), ans: A(ans) };
+  });
+  W.add('vis', '時鐘畫指針', '易：整點、半點｜中：5 分鐘為單位｜難：任意分鐘（各 12 題）', (r, L) => {
+    const qs = rep(12, () => [r.int(1, 12), L === 1 ? r.pick([0, 30]) : L === 2 ? r.int(0, 11) * 5 : r.int(0, 59)]);
+    return { tip: '看時鐘下面的時間，在鐘面上畫出短針（時針）和長針（分針）。', body: Q(qs.map(([h, m]) => `<div class="colx" style="align-items:center">${clock(h, m, false, 42)}<b class="nm" style="font-size:17pt">${tstr(h, m)}</b></div>`), 3, { nonum: 1, st: 'justify-items:center' }) };
+  });
+  W.add('vis', '影子配對', '易：8 組｜中：10 組｜難：12 組（連線後寫出名稱）', (r, L) => {
+    const SHAD = '香蕉 葡萄 鳳梨 大象 魚 兔子 馬 雞 汽車 公車 腳踏車 火車 輪船 眼鏡 鑰匙 手錶 鞋子 書 椅子 襪子 紅蘿蔔 玉米 牛奶 麵包 茄子'.split(' ');
+    const n = lv(L, 8, 10, 12), it = r.sample(ITEMS.filter(x => SHAD.includes(x.n)), n), sh = r.shuf(rep(n, i => i)), mm = lv(L, 15, 13, 11.5);
+    return { tip: '左邊是圖案，右邊是它們的黑色影子。用線把圖案和它的影子連起來，再在影子旁邊的橫線寫出它是什麼。', body: match(it.map(x => EM(x.e, mm)), sh.map(i => `<span class="row" style="gap:3mm">${EM(it[i].e, mm, true)}${B(26)}</span>`), 13), ans: A(sh.map(i => it[i].n)) + '（右邊由上到下）' };
+  });
+  W.add('vis', '拼圖缺一塊', '易：5×5、缺 2×2｜中：6×6、缺 2×2｜難：7×7、缺 3×3（各 8 題）', (r, L) => {
+    const n = lv(L, 5, 6, 7), s = lv(L, 7, 5.9, 5), h = lv(L, 2, 2, 3), os = lv(L, 5, 5, 3.8), ans = [];
+    const out = rep(8, () => {
+      const p = pat(r, n, .5), y = r.int(0, n - h), x = r.int(0, n - h), piece = rep(h, i => rep(h, j => p[y + i][x + j])), opts = [piece], seen = new Set([pkey(piece)]);
+      while (opts.length < 4) { const q = L === 3 ? tweak(r, piece, r.int(1, 2)) : rep(h, () => rep(h, () => r.int(0, 1))); if (!seen.has(pkey(q))) { seen.add(pkey(q)); opts.push(q); } }
+      const sh = r.shuf(opts); ans.push('ABCD'[sh.indexOf(piece)]);
+      const big = G(p.map((row, i) => row.map((v, j) => (i >= y && i < y + h && j >= x && j < x + h) ? { k: 'hole', t: '' } : { k: v ? 'on' : '' })), s, 8, 'mini');
+      return ROW([big, `<div style="display:grid;grid-template-columns:auto auto;gap:2mm 3mm">${sh.map((q, i) => `<div class="opt"><b>${'ABCD'[i]}</b>${mini(q, os)}</div>`).join('')}</div>`], 4, 'justify-content:center;align-items:center');
+    });
+    return { tip: '左邊的大圖少了一塊（灰色的地方）。從右邊選出剛好可以補上的那一塊，把代號圈起來。', body: Q(out, 2, { fs: 11, tight: 1, st: 'justify-items:center' }), ans: A(ans) };
+  });
+})();
+
+/* ===== 語言（14） ===== */
+(() => {
+  W.add('lang', '詞語搜尋', '易：10×10、8 個詞｜中：12×12、12 個詞｜難：14×14、16 個詞含斜向', (r, L) => {
+    const n = lv(L, 10, 12, 14), k = lv(L, 8, 12, 16), g = rep(n, () => rep(n, () => '')), words = [];
+    for (const w of r.shuf(ITEMS.map(x => x.n).filter(x => x.length >= 2).concat(IDIOMS.slice(0, 20)))) {
+      if (words.length >= k) break;
+      for (let t = 0; t < 60; t++) { const [dy, dx] = r.pick(L === 3 ? [[0, 1], [1, 0], [1, 1]] : [[0, 1], [1, 0]]), y = r.int(0, n - 1 - dy * (w.length - 1)), x = r.int(0, n - 1 - dx * (w.length - 1)); if (y < 0 || x < 0) continue; if ([...w].every((ch, i) => !g[y + dy * i][x + dx * i] || g[y + dy * i][x + dx * i] === ch)) { [...w].forEach((ch, i) => g[y + dy * i][x + dx * i] = ch); words.push(w); break; } }
+    }
+    const used = new Set(words.join(''));
+    const fill = FILLCH.split('').filter(c => !used.has(c));
+    return { tip: `下面的詞語藏在方格裡，方向是由左到右、由上到下${L === 3 ? '或斜向右下' : ''}。找到就圈起來，並在詞語旁邊打勾。`, body: G(g.map(row => row.map(c => c || r.pick(fill))), 166 / n, lv(L, 21, 18, 15)) + `<div class="words" style="font-size:${lv(L, 15, 14, 12.5)}pt;gap:2mm 3mm">${words.map(w => `<span>☐ ${w}</span>`).join('')}</div>` };
+  });
+  W.add('lang', '成語填空', '易：三選一、16 題｜中：填 1 個字、20 題｜難：填 2 個字、20 題', (r, L) => {
+    const qs = r.sample(IDIOMS, lv(L, 16, 20, 20)).map(w => { const hid = r.sample([0, 1, 2, 3], L === 3 ? 2 : 1), a = hid.slice().sort().map(i => w[i]).join(''); return [[...w].map((c, i) => hid.includes(i) ? BX(10.5, 10.5) : `<b>${c}</b>`).join('') + (L === 1 ? `<span class="choice" style="margin-left:6mm;padding:.6mm 3mm">${r.shuf([a].concat(r.sample(FILLCH.split('').filter(c => c !== a), 2))).join('　')}</span>` : ''), a]; });
+    return { tip: L === 1 ? '從右邊三個字裡選一個填進框框，完成四字成語。' : '把空格填上正確的字，完成四字成語。', body: Q(qs.map(q => q[0]), 2, { fs: lv(L, 18, 21, 21), tight: 1 }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('lang', '反義詞連連看', '易：連 8 組、寫 8 個｜中：連 10 組、寫 12 個｜難：連 12 組、寫 16 個', (r, L) => {
+    const n = lv(L, 8, 10, 12), m = lv(L, 8, 12, 16), all = r.sample(OPP, n + m), ps = all.slice(0, n), ws = all.slice(n).map(p => r() < .5 ? p : p[1] + p[0]), right = r.shuf(ps.map(p => p[1]));
+    return { tip: '上半：左邊每個字，在右邊都有一個意思相反的字，用線連起來。下半：在框框裡寫出意思相反的字。', body: match(ps.map(p => p[0]), right, lv(L, 21, 19, 17)) + '<div class="sep"></div>' + Q(ws.map(p => `<b>${p[0]}</b> ↔ ${BX(11, 10.5)}`), 4, { fs: 19, tight: 1, st: 'flex:none;gap:3mm 4mm' }), ans: ps.map(p => p[0] + '↔' + p[1]).join('　') + '；' + A(ws.map(p => p[1])) };
+  });
+  W.add('lang', '量詞填空', '易：有提示字可選、21 題｜中：自己填、24 題｜難：自己填、27 題', (r, L) => {
+    const qs = r.sample(MEAS, lv(L, 21, 24, 27));
+    return { tip: '在框框裡填上合適的量詞，例如「一（隻）狗」。' + (L === 1 ? `<br>可以用的字：<b>${r.shuf([...new Set(qs.map(q => q[0]))]).join('　')}</b>` : ''), body: Q(qs.map(q => `一 ${BX(11.5, 11)} ${q[1]}`), 3, { fs: lv(L, 20, 20, 19), tight: 1 }), ans: A(qs.map(q => q[0])) };
+  });
+  W.add('lang', '分類說說看', '易：4 類各 4 個｜中：5 類各 5 個｜難：6 類各 6 個', (r, L) => {
+    const k = lv(L, 4, 5, 6), cs = r.sample(NAMECATS, lv(L, 4, 5, 6));
+    return { tip: `每一類請寫出 ${k} 個。想不到字怎麼寫可以用注音，或請旁邊的人幫忙寫。`, body: Q(cs.map(c => `<div class="colx" style="gap:5mm;width:100%"><b>寫出 ${k} 種「${c}」</b><div class="lines">${rep(k, () => B(lv(L, 36, 28, 23))).join('')}</div></div>`), 1, { fs: lv(L, 19, 17, 15), st: 'justify-items:stretch' }) };
+  });
+  W.add('lang', '拆字組字', '易：兩個字合成一個字｜中：把一個字拆成兩部分｜難：混合（各 16–18 題）', (r, L) => {
+    const qs = r.sample(SPLIT, lv(L, 16, 16, 18)).map(s => { const rev = L === 2 || (L === 3 && r() < .5); return rev ? [`<b>${s[2]}</b> ＝ ${BX(12, 12)} ＋ ${BX(12, 12)}`, s[0] + '＋' + s[1]] : [`<b>${s[0]}</b> ＋ <b>${s[1]}</b> ＝ ${BX(12, 12)}`, s[2]]; });
+    return { tip: '國字可以拆開，也可以組合。例如「日」＋「月」＝「明」。把框框填上正確的字。', body: Q(qs.map(q => q[0]), 2, { fs: 22, tight: 1 }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('lang', '句子重組', '易：4 張詞卡｜中：4–5 張｜難：5–6 張（各 8 句）', (r, L) => {
+    const qs = r.sample(SENT.filter(s => L === 1 ? s.length === 4 : L === 2 ? s.length <= 5 : s.length >= 5), 8);
+    return { tip: '把打亂的詞卡重新排成一句通順的話，寫在橫線上。', body: Q(qs.map(s => `<div class="colx" style="gap:3mm;width:100%"><div>${r.until(() => r.shuf(s), x => x.join('') !== s.join('')).map(w => `<span class="card" style="margin-right:2.2mm;padding:.8mm 3mm">${w}</span>`).join('')}</div>${B(160)}</div>`), 1, { fs: lv(L, 17, 16, 14.5), st: 'justify-items:stretch' }), ans: A(qs.map(s => s.join(''))) };
+  });
+  W.add('lang', '找錯字', '易：10 句｜中：12 句｜難：14 句', (r, L) => {
+    const qs = r.sample(TYPO, lv(L, 10, 12, 14));
+    return { tip: '每一句裡有一個錯字。把錯字圈起來，並在框框裡寫上正確的字。', body: Q(qs.map(q => `<span style="letter-spacing:2pt">${q[0].replace(q[1], q[2])}。</span><span style="margin-left:auto">${BX(12, 11)}</span>`), 1, { fs: lv(L, 21, 19, 17), st: 'justify-items:stretch' }), ans: A(qs.map(q => `${q[2]}→${q[1]}`)) };
+  });
+  W.add('lang', '俗語接下句', '易：連連看 10 句｜中：有提示可選 12 句｜難：自己寫 12 句', (r, L) => {
+    const ps = r.sample(PROV, lv(L, 10, 12, 12));
+    if (L === 1) return { tip: '左邊是俗語的上半句，用線連到右邊正確的下半句。', body: match(ps.map(p => p[0]), r.shuf(ps.map(p => p[1])), 17), ans: ps.map(p => p.join('，')).join('；') };
+    return { tip: '寫出俗語的下半句。' + (L === 2 ? `<br>提示：${r.shuf(ps.map(p => p[1])).join('／')}` : ''), body: Q(ps.map(p => `${p[0]}，${B(78)}`), 1, { fs: 17 }), ans: A(ps.map(p => p[1])) };
+  });
+  W.add('lang', '詞語分類表', '易：3 類 15 個詞｜中：4 類 20 個詞｜難：5 類 30 個詞', (r, L) => {
+    const per = lv(L, 5, 5, 6), cs = r.sample(ICATS, lv(L, 3, 4, 5)), ws = r.shuf(cs.flatMap(c => r.sample(byCat(c), per)));
+    return { tip: '把上面的詞語分類，寫進下面對應的欄位裡。寫過的詞可以劃掉。', body: `<div class="words" style="font-size:${lv(L, 19, 17, 15)}pt;gap:2mm 3.5mm">${ws.map(w => `<span>${w.n}</span>`).join('')}</div>` + G([cs.map(c => ({ t: c, k: 'sum' })), ...rep(per, () => cs.map(() => ''))], 0, 15, 'wide full tall'), ans: cs.map(c => c + '：' + ws.filter(w => w.c === c).map(w => w.n).join('、')).join('；') };
+  });
+  W.add('lang', '字頭造詞', '易：8 個字各 2 個詞｜中：10 個字各 3 個詞｜難：10 個字各 4 個詞', (r, L) => {
+    const cs = r.sample(HEADS, lv(L, 8, 10, 10)), k = lv(L, 2, 3, 4);
+    return { tip: `用每個字開頭造詞，例如「花」→ 花園、花生。每個字寫 ${k} 個。`, body: Q(cs.map(c => rep(k, () => `<b>${c}</b>${B(lv(L, 56, 34, 26))}`).join('　')), 1, { fs: lv(L, 22, 19, 18), nonum: 1 }) };
+  });
+  W.add('lang', '猜謎語', '易：三選一、8 題｜中：自己猜、8 題｜難：自己猜、10 題', (r, L) => {
+    const qs = r.sample(RIDD, lv(L, 8, 8, 10)), all = RIDD.map(x => x[1]);
+    return { tip: '唸一唸謎語，猜猜看是什麼東西。', body: Q(qs.map(q => `<div class="colx" style="gap:1.5mm;width:100%"><div>${q[0]}。</div><div>答案：${L === 1 ? r.shuf([q[1]].concat(r.sample(all.filter(a => a !== q[1]), 2))).map(o => '☐ ' + o).join('　　') : B(50)}</div></div>`), 1, { fs: lv(L, 16.5, 16.5, 14.5), st: 'justify-items:stretch' }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('lang', '詞語接龍', '易：7 題各接 3 個｜中：7 題各接 5 個｜難：8 題各接 7 個', (r, L) => {
+    const k = lv(L, 3, 5, 7), qs = r.sample(CHAIN0, lv(L, 7, 7, 8));
+    return { tip: '用前一個詞的最後一個字當開頭，接下一個詞。例如：天空 → 空氣 → 氣球。', body: Q(qs.map(w => `<b>${w}</b>` + rep(k, () => ` → ${B(lv(L, 32, 18, 12))}`).join('')), 1, { fs: lv(L, 21, 18, 15) }) };
+  });
+  W.add('lang', '看圖寫名稱', '易：16 個、有詞可選｜中：20 個｜難：24 個', (r, L) => {
+    const it = r.sample(ITEMS, lv(L, 16, 20, 24));
+    return { tip: '看圖，把它的名稱寫在下面的橫線上。' + (L === 1 ? `<br>可以用的詞：<b>${r.shuf(it.map(x => x.n)).join('、')}</b>` : ''), body: Q(it.map(x => `<div class="colx" style="align-items:center;gap:2mm">${EM(x.e, lv(L, 17, 15, 13))}${B(30)}</div>`), 4, { nonum: 1, st: 'justify-items:center' }), ans: A(it.map(x => x.n)) };
+  });
+})();
+
+'use strict';
+/* ===== 生活功能（10） ===== */
+(() => {
+  W.add('life', '今日定向', '易：8 題｜中：12 題｜難：15 題', (r, L) => {
+    const qs = [`今天是民國 ${B(18)} 年 ${B(14)} 月 ${B(14)} 日，星期 ${B(14)}`, '現在的季節是：　☐ 春天　☐ 夏天　☐ 秋天　☐ 冬天', `今天的天氣：　☐ ☀️ 晴天　☐ ⛅ 陰天　☐ 🌧️ 雨天`, `現在大約是 ☐ 早上　☐ 下午　☐ 晚上　${B(14)} 點`,
+      `昨天是星期 ${B(14)}，明天是星期 ${B(14)}`, `我現在在 ${B(30)} 縣／市 ${B(30)} 區／鄉／鎮`, `今天早餐吃了 ${B(90)}`, `今天陪我的人是 ${B(60)}`];
+    if (L > 1) qs.push(`最近的一個節日是 ${B(50)}`, `昨天晚餐吃了 ${B(90)}`, `我今年 ${B(18)} 歲，生日是 ${B(14)} 月 ${B(14)} 日`, `今天我想做的三件事：${B(32)}、${B(32)}、${B(32)}`);
+    if (L > 2) qs.push(`再過 10 天是 ${B(14)} 月 ${B(14)} 日，星期 ${B(14)}`, `上個月是 ${B(14)} 月，下個月是 ${B(14)} 月`, `這個星期我去過的地方：${B(36)}、${B(36)}`);
+    return { tip: '想一想、看一看四周（月曆、時鐘、窗外），把今天的資訊填上去。寫完可以唸一遍給旁邊的人聽。', body: Q(qs, 1, { fs: lv(L, 17, 15, 13.5) }) };
+  });
+  W.add('life', '看月曆回答', '易：8 題｜中：10 題｜難：12 題、要推算', (r, L) => {
+    const y = r.int(2026, 2027), m = r.int(0, 11), dim = new Date(y, m + 1, 0).getDate(), first = new Date(y, m, 1).getDay(), wd = '日一二三四五六';
+    const rows = [wd.split('').map(t => ({ t, k: 'sum' }))]; let d = 1 - first; while (d <= dim) { rows.push(rep(7, i => { const v = d + i; return v >= 1 && v <= dim ? v : ''; })); d += 7; }
+    const day = r.int(8, 22), w = r.int(1, 6), nth = r.int(1, 3), nd = 1 + ((w - first + 7) % 7) + (nth - 1) * 7, add = r.int(3, 6), d2 = r.int(5, 20), da = r.int(2, 10), db = da + r.int(5, 15), day2 = r.int(3, 20), cnt = k => rep(dim, i => i + 1).filter(v => (first + v - 1) % 7 === k).length;
+    const all = [['這個月一共有幾天？', dim + ' 天'], [`${day} 號是星期幾？`, '星期' + wd[(first + day - 1) % 7]], ['這個月的 1 號是星期幾？', '星期' + wd[first]], [`這個月有幾個星期日？`, cnt(0) + ' 個'], [`這個月的第 ${nth} 個星期${wd[w]}是幾號？`, nd + ' 號'], ['這個月的最後一天是星期幾？', '星期' + wd[(first + dim - 1) % 7]],
+      [`${day2} 號的下一個星期同一天是幾號？`, (day2 + 7) + ' 號'], [`這個月有幾個星期六？`, cnt(6) + ' 個'], [`${d2} 號的 ${add} 天後是幾號？星期幾？`, `${d2 + add} 號，星期${wd[(first + d2 + add - 1) % 7]}`], [`${day} 號的上一個星期同一天是幾號？`, (day - 7) + ' 號'],
+      [`從 ${da} 號到 ${db} 號（頭尾都算）一共幾天？`, (db - da + 1) + ' 天'], ['下個月的 1 號是星期幾？', '星期' + wd[(first + dim) % 7]]];
+    const qs = all.slice(0, lv(L, 8, 10, 12));
+    return { tip: '看月曆，回答下面的問題。', body: `<div class="colx" style="align-items:center;gap:1.5mm"><b style="font-size:17pt">${y} 年 ${m + 1} 月</b>${G(rows, 22, 16, 'nmf', 9.5)}</div>` + Q(qs.map(q => q[0] + ' ' + B(30)), 1, { fs: lv(L, 15.5, 14.5, 13) }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('life', '看時鐘寫時間', '易：整點、半點｜中：5 分鐘為單位｜難：任意分鐘（各 12 題）', (r, L) => {
+    const qs = rep(12, () => [r.int(1, 12), L === 1 ? r.pick([0, 30]) : L === 2 ? r.int(0, 11) * 5 : r.int(0, 59)]);
+    return { tip: '看時鐘，寫出現在是幾點幾分。短針是時針，長針是分針。', body: Q(qs.map(([h, m]) => `<div class="colx" style="align-items:center;gap:1mm">${clock(h, m, true, 40)}<div style="font-size:14pt">${B(13)} 點 ${B(13)} 分</div></div>`), 3, { fs: 11, tight: 1, st: 'justify-items:center' }), ans: A(qs.map(([h, m]) => tstr(h, m))) };
+  });
+  W.add('life', '步驟排順序', '易：4 件事｜中：5 件事｜難：6 件事', (r, L) => {
+    const ts = r.sample(STEPS, lv(L, 4, 5, 6)), ans = [];
+    const out = ts.map(([name, st]) => { const sh = r.shuf(rep(st.length, i => i)); ans.push(name + '：' + sh.map(i => i + 1).join('')); return `<div class="colx" style="gap:${lv(L, 2.4, 1.6, 1.4)}mm;width:100%"><b>${name}</b>${sh.map(i => `<div class="row" style="gap:2.5mm">${BX(lv(L, 9.5, 8.5, 8.5), lv(L, 9.5, 8.5, 8.5))}${st[i]}</div>`).join('')}</div>`; });
+    return { tip: '下面是做一件事情的步驟，但是順序被打亂了。在框框裡寫上 1、2、3、4、5，排出正確的順序。', body: Q(out, 2, { fs: lv(L, 17, 15.5, 15), nonum: 1, st: 'justify-items:stretch' }), ans: ans.join('；') + '（由上到下各框的數字）' };
+  });
+  W.add('life', '公車時刻表', '易：4 站 4 班、6 題｜中：5 站 5 班、8 題｜難：6 站 6 班、10 題', (r, L) => {
+    const ns = lv(L, 4, 5, 6), nb = lv(L, 4, 5, 6), st = r.sample(['火車站', '市場', '醫院', '公園', '郵局', '圖書館', '國小', '農會', '活動中心'], ns), gap = rep(ns - 1, () => r.pick([5, 8, 10, 12, 15]));
+    let t0 = r.int(6, 8) * 60 + r.pick([0, 10, 20, 30]); const tm = rep(nb, () => { const o = t0; t0 += r.pick([30, 40, 45, 60]); let c = o; return [o].concat(gap.map(g => c += g)); }), f = v => tstr(Math.floor(v / 60), v % 60);
+    const pr = r.shuf(rep(nb, b => rep(ns - 1, s => [b, s + 1])).flat()).slice(0, 3).map(([b, s]) => [`第 ${b + 1} 班車幾點到「${st[s]}」？`, f(tm[b][s])]);
+    const s2 = r.int(1, ns - 1), lim = tm[r.int(1, nb - 1)][s2] + 5, k = r.int(0, nb - 2), [i, j] = r.sample(rep(ns, x => x), 2).sort((a, b) => a - b), w = r.int(1, nb - 1), wt = tm[w][0] - r.int(3, 12);
+    const all = [pr[0], [`最早的一班車幾點從「${st[0]}」開出？`, f(tm[0][0])], [`從「${st[0]}」坐到「${st[ns - 1]}」要幾分鐘？`, gap.reduce((a, c) => a + c, 0) + ' 分鐘'], pr[1], [`第 ${k + 1} 班和第 ${k + 2} 班在「${st[0]}」相差幾分鐘？`, (tm[k + 1][0] - tm[k][0]) + ' 分鐘'],
+      [`想在 ${f(lim)} 以前到「${st[s2]}」，最晚要搭第幾班？`, '第 ' + (tm.filter(x => x[s2] <= lim).length) + ' 班'], pr[2], [`最後一班車幾點到「${st[ns - 1]}」？`, f(tm[nb - 1][ns - 1])], [`從「${st[i]}」坐到「${st[j]}」要幾分鐘？`, gap.slice(i, j).reduce((a, c) => a + c, 0) + ' 分鐘'], [`${f(wt)} 走到「${st[0]}」等車，最快可以搭到第幾班？`, '第 ' + (w + 1) + ' 班']];
+    const qs = all.slice(0, lv(L, 6, 8, 10));
+    return { tip: '這是一張公車時刻表（練習用）。看表回答問題。', body: G([[{ t: '站名', k: 'sum' }].concat(rep(nb, i => ({ t: `第 ${i + 1} 班`, k: 'sum' })))].concat(st.map((n, i) => [{ t: n, k: 'sum' }].concat(tm.map(x => f(x[i]))))), 0, lv(L, 17, 15.5, 14), 'wide full nmf slim'), ans: A(qs.map(q => q[1])), after: Q(qs.map(q => q[0] + ' ' + B(28)), 1, { fs: lv(L, 16, 14.5, 13.5) }) };
+  });
+  W.add('life', '用藥時間表', '易：3 種藥、6 題｜中：4 種藥、8 題｜難：5 種藥、10 題', (r, L) => {
+    const n = lv(L, 3, 4, 5), md = r.sample(['血壓藥', '胃藥', '維他命', '血糖藥', '鈣片', '止痛藥'], n), tt = ['早餐後', '午餐後', '晚餐後', '睡前'];
+    const g = md.map(() => { const k = r.int(1, 3); const on = r.sample([0, 1, 2, 3], k); return rep(4, i => on.includes(i) ? r.pick([1, 1, 2]) : 0); });
+    const [t, t2] = r.sample([0, 1, 2, 3], 2), [i, i2] = r.sample(rep(n, x => x), 2), tot = g.map(x => x.reduce((a, b) => a + b)), mx = Math.max(...tot), which = k => md.filter((_, j) => g[j][k]).join('、') || '不用吃';
+    const all = [[`「${md[i]}」一天要吃幾次？`, g[i].filter(v => v).length + ' 次'], [`${tt[0]}要吃哪幾種藥？`, which(0)], [`${tt[t]}一共要吃幾顆藥？`, g.reduce((a, x) => a + x[t], 0) + ' 顆'], ['一整天全部加起來要吃幾顆？', g.flat().reduce((a, b) => a + b, 0) + ' 顆'],
+      [`「${md[i2]}」一整天一共要吃幾顆？`, tot[i2] + ' 顆'], [`${tt[3]}要吃哪幾種藥？`, which(3)], [`「${md[i2]}」一天要吃幾次？`, g[i2].filter(v => v).length + ' 次'], [`${tt[t2]}一共要吃幾顆藥？`, g.reduce((a, x) => a + x[t2], 0) + ' 顆'],
+      [`哪些時間「不用」吃「${md[i]}」？`, tt.filter((_, k) => !g[i][k]).join('、')], [`一天吃最多顆的是哪一種藥？`, md.filter((_, j) => tot[j] === mx).join('、') + (tot.filter(v => v === mx).length > 1 ? '（一樣多）' : '')]];
+    const qs = all.slice(0, lv(L, 6, 8, 10));
+    return { tip: '這是一張練習用的用藥時間表，數字代表要吃幾顆。看表回答問題。（實際用藥請照醫師和藥師的指示）', body: G([[{ t: '藥名', k: 'sum' }].concat(tt.map(x => ({ t: x, k: 'sum' })))].concat(md.map((m, j) => [{ t: m, k: 'sum' }].concat(g[j].map(v => v ? v + ' 顆' : '—')))), 0, lv(L, 18, 16.5, 15), 'wide full slim'), after: Q(qs.map(q => q[0] + ' ' + B(36)), 1, { fs: lv(L, 16, 15, 14) }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('life', '購物預算', '易：帶 100 元｜中：帶 200 元｜難：帶 500 元、買三樣（各 8 題）', (r, L) => {
+    const bud = lv(L, 100, 200, 500), shop = r.sample(PRICE, 6);
+    const qs = rep(8, () => { const it = r.sample(shop, lv(L, 2, 2, 3)).map(p => [p, r.int(1, lv(L, 1, 2, 3))]), sum = it.reduce((a, [p, q]) => a + p[2] * q, 0); return [`買 ${it.map(([p, q]) => `${p[1]} ${q} 個`).join('、')}　☐ 夠　☐ 不夠　（剩／差）${B(16)} 元`, sum <= bud ? `夠，剩 ${bud - sum} 元` : `不夠，差 ${sum - bud} 元`]; });
+    return { tip: `你的錢包裡有 ${bud} 元。看價目表，判斷每一題的錢夠不夠，並算出會剩多少或差多少。`, body: `<div class="shop">${shop.map(p => `<div>${EM(p[0], 10)}<b>${p[1]}</b><span class="nm">${p[2]} 元</span></div>`).join('')}</div>` + Q(qs.map(q => q[0]), 1, { fs: lv(L, 15, 14, 12.5) }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('life', '時間計算', '易：整點半點、加 30 或 60 分｜中：5 分鐘單位｜難：兩段時間（各 8 題）', (r, L) => {
+    const f = v => tstr(Math.floor(v / 60) % 24, v % 60), acts = [['出門', '搭車', '到醫院'], ['開始煮飯', '煮了', '煮好'], ['開始散步', '走了', '回到家'], ['電視節目開始', '播了', '結束'], ['上課', '上了', '下課']];
+    const qs = rep(8, () => { const a = r.pick(acts), s = r.int(7, 18) * 60 + (L === 1 ? r.pick([0, 30]) : r.int(0, 11) * 5), d = L === 1 ? r.pick([30, 60]) : r.int(2, 18) * 5, d2 = r.int(2, 9) * 5;
+      if (L === 3) return [`${f(s)} ${a[0]}，${a[1]} ${d} 分鐘，中間又休息 ${d2} 分鐘，幾點${a[2]}？`, f(s + d + d2)];
+      return r() < .7 ? [`${f(s)} ${a[0]}，${a[1]} ${d} 分鐘，幾點${a[2]}？`, f(s + d)] : [`${f(s)} ${a[0]}，${f(s + d)} ${a[2]}，一共花了幾分鐘？`, d + ' 分鐘']; });
+    return { tip: '算一算時間。可以在旁邊畫時鐘幫忙想。', body: Q(qs.map(q => `<div class="colx" style="gap:2mm"><div>${q[0]}</div><div>答：${B(40)}</div></div>`), 1, { fs: lv(L, 16.5, 15.5, 14.5) }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('life', '看收據回答', '易：4 樣、6 題｜中：5 樣、8 題｜難：6 樣、9 題、合計要自己算', (r, L) => {
+    const it = r.sample(PRICE, lv(L, 4, 5, 6)).map(p => [p, r.int(1, 3)]), sub = it.map(([p, q]) => p[2] * q), sum = sub.reduce((a, b) => a + b, 0), pay = [100, 200, 500, 1000].find(v => v >= sum) || 1000, mx = Math.max(...sub), mn = Math.min(...sub), nm = v => it.filter((_, k) => sub[k] === v).map(x => x[0][1]).join('、'), k = r.int(1, it.length - 1), m = it.findIndex(x => x[1] > 1), u = m < 0 ? 0 : m;
+    const rc = `<div class="receipt" style="font-size:13pt"><b>幸福商店（練習用收據）</b><div class="rl"><span>品名</span><span>數量</span><span>小計</span></div>${it.map(([p, q]) => `<div class="rl"><span>${p[1]}</span><span class="nm">${q}</span><span class="nm">${p[2] * q}</span></div>`).join('')}<div class="rl rt"><span>合計</span><span></span><span class="nm">${L === 3 ? '？' : sum}</span></div><div class="rl"><span>收您</span><span></span><span class="nm">${pay}</span></div><div class="rl"><span>找零</span><span></span><span class="nm">${L === 1 ? pay - sum : '？'}</span></div></div>`;
+    const all = [['一共買了幾種東西？', it.length + ' 種'], ['哪一樣東西的小計最多？', nm(mx)], [`${it[0][0][1]}買了幾個？`, it[0][1] + ' 個'], ['全部東西的數量加起來是幾個？', it.reduce((a, x) => a + x[1], 0) + ' 個'], [`${it[k][0][1]}的小計是多少錢？`, sub[k] + ' 元'], [`${it[u][0][1]}一個多少錢？（小計 ÷ 數量）`, it[u][0][2] + ' 元'],
+      ['應該找回多少錢？', (pay - sum) + ' 元'], ['哪一樣東西的小計最少？', nm(mn)], ['合計是多少錢？', sum + ' 元']];
+    const qs = all.slice(0, lv(L, 6, 8, 9));
+    return { tip: '看這張收據，回答下面的問題。', body: rc, after: Q(qs.map(q => q[0] + ' ' + B(32)), 1, { fs: lv(L, 16, 15, 14.5) }), ans: A(qs.map(q => q[1])) };
+  });
+  W.add('life', '通訊錄查找', '易：8 筆、8 題｜中：10 筆、10 題｜難：12 筆、10 題', (r, L) => {
+    const n = lv(L, 8, 10, 12), rel = r.sample(['兒子', '女兒', '家庭醫師', '鄰居', '里長', '藥局', '孫子', '老同學', '計程車行', '水電行', '妹妹', '社區據點'], n), d = k => rep(k, () => r.int(0, 9)).join(''), ph = rep(n, () => `5550-${d(4)}`);
+    const o = r.shuf(rep(n, x => x)), [a, b, c, e, g, h, p, q] = o, last = ph[c].slice(-1);
+    const all = [[`「${rel[a]}」的電話是幾號？`, ph[a]], [`${ph[b]} 是誰的電話？`, rel[b]], [`「${rel[c]}」排在第幾筆？`, '第 ' + (c + 1) + ' 筆'], [`「${rel[e]}」的電話是幾號？`, ph[e]], [`${ph[g]} 是誰的電話？`, rel[g]], [`第 ${h + 1} 筆是誰？`, rel[h]],
+      [`電話最後一碼是 ${last} 的有幾筆？`, ph.filter(x => x.slice(-1) === last).length + ' 筆'], [`「${rel[p]}」的電話是幾號？`, ph[p]], [`${ph[q]} 是誰的電話？`, rel[q]], [`「${rel[b]}」排在第幾筆？`, '第 ' + (b + 1) + ' 筆']];
+    const qs = all.slice(0, lv(L, 8, 10, 10));
+    return { tip: '這是一份練習用的通訊錄（號碼都是虛構的）。看表回答問題。', body: G([[{ t: '編號', k: 'sum' }, { t: '對象', k: 'sum' }, { t: '電話', k: 'sum' }]].concat(rep(n, x => [x + 1, rel[x], `<span class="nm">${ph[x]}</span>`])), 0, lv(L, 14, 13, 12), 'wide full slim'), after: Q(qs.map(q => q[0] + ' ' + B(36)), 1, { fs: lv(L, 15, 13.5, 13) }), ans: A(qs.map(q => q[1])) };
+  });
+})();
+
+/* ===== 運筆書寫（7） ===== */
+(() => {
+  const DASH = 'fill="none" stroke="#999" stroke-width="1.1" stroke-dasharray="3 2.4" stroke-linecap="round" stroke-linejoin="round"';
+  const st = (x, y) => `<circle cx="${x}" cy="${y}" r="2.2"/>`;
+  W.add('pen', '描直線', '易：22 條、橫線直線｜中：25 條、加上斜線鋸齒線｜難：28 條、間距小', (r, L) => {
+    const n = lv(L, 10, 11, 12); let s = '', y = 8; const gap = lv(L, 11, 10, 9);
+    for (let i = 0; i < n; i++, y += gap) s += st(8, y) + `<path d="M8 ${y}H172" ${DASH}/>`;
+    y += 3; const h = 236 - y - 6, k = lv(L, 12, 14, 16);
+    for (let i = 0; i < k; i++) { const x = 12 + i * 156 / (k - 1), t = L === 1 ? 0 : i % 3; s += st(x, y) + (t === 0 ? `<path d="M${x} ${y}V${y + h}" ${DASH}/>` : t === 1 ? `<path d="M${x} ${y}l${156 / (k - 1) * .8} ${h}" ${DASH}/>` : `<path d="M${x} ${y}${rep(6, j => `l${j % 2 ? -4 : 4} ${h / 6}`).join('')}" ${DASH}/>`); }
+    return { tip: '從黑點開始，沿著虛線慢慢描，每一條都要描。手腕放鬆，盡量不要超出線。', body: SVG(180, 236, s, 180) };
+  });
+  W.add('pen', '描曲線', '易：9 條大波浪｜中：11 條小波浪、圓弧｜難：12 條迴圈、螺旋', (r, L) => {
+    let s = ''; const n = lv(L, 9, 11, 12), gap = 236 / n;
+    for (let i = 0; i < n; i++) { const y = gap * (i + .5), amp = Math.min(gap * .36, lv(L, 14, 9, 8)), per = lv(L, 54, 36, 26), t = L === 3 ? i % 3 : L === 2 ? i % 2 : 0; let d = `M8 ${y}`;
+      if (t === 0) for (let x = 8; x < 168; x += per) d += `q${per / 4} ${-amp * 2} ${per / 2} 0t${per / 2} 0`;
+      else if (t === 1) for (let x = 8; x < 160; x += per / 1.5) d += `a${per / 3} ${amp * 1.2} 0 0 1 ${per / 1.5} 0`;
+      else for (let x = 8; x < 150; x += 20) d += `c14 ${-amp * 2.4} 2 ${-amp * 2.4} 8 0s6 ${amp} 12 0`;
+      s += st(8, y) + `<path d="${d}" ${DASH}/>`; }
+    return { tip: '從黑點開始，沿著虛線一筆描到底，每一條都要描。不用快，穩穩地畫。', body: SVG(200, 236, s, 180) };
+  });
+  W.add('pen', '描圖形', '易：12 個大圖形｜中：20 個｜難：30 個小圖形', (r, L) => {
+    const c = lv(L, 3, 4, 5), rw = lv(L, 4, 5, 6), mm = lv(L, 48, 38, 31);
+    return { tip: '沿著虛線把每個圖形描一遍。描完可以在圖形裡面塗上顏色。', body: Q(rep(c * rw, i => `<svg viewBox="-12 -12 24 24" style="width:${mm}mm;height:${mm}mm">${shp((i + r.int(0, 7)) % 8, 0, 0, 9, 'none', 1.2).replace('stroke="#111"', 'stroke="#999" stroke-dasharray="4 3"')}</svg>`), c, { nonum: 1, st: 'justify-items:center' }) };
+  });
+  W.add('pen', '描寫數字國字', '易：數字 0–9｜中：10 個筆畫少的國字｜難：9 個筆畫較多的國字', (r, L) => {
+    const cs = L === 1 ? rep(10, i => String(i)) : r.sample((L === 2 ? '一二三十大小人口山水上下中木日月' : '花草樹魚鳥馬家朋友學書開愛國電話').split(''), lv(L, 0, 10, 9)), s = lv(L, 18, 19, 22), k = Math.floor(172 / s) - 1;
+    return { tip: '先描灰色的字，再在後面的空格自己寫，每一格都要寫滿。一筆一畫慢慢來。', body: cs.map(c => G([[{ t: c, k: 'solid' }].concat(rep(Math.ceil(k / 2), () => ({ t: c, k: 'ghost' }))).concat(rep(Math.floor(k / 2), () => ''))], s, s * 2.1, L === 1 ? 'nmf tian' : 'tian')).join('') };
+  });
+  W.add('pen', '連點成畫', '易：6 張圖、各 8–12 點｜中：6 張圖、各 12–18 點｜難：4 張圖、各 24–32 點', (r, L) => {
+    const one = () => { const n = lv(L, r.int(8, 12), r.int(12, 18), r.int(24, 32)), spike = L > 1 || r() < .5; const pts = rep(n, i => { const t = Math.PI * 2 * i / n - Math.PI / 2, R = spike ? (i % 2 ? r.int(18, 26) : r.int(36, 44)) : r.int(30, 44); return [50 + R * Math.cos(t), 50 + R * Math.sin(t)]; });
+      return SVG(100, 100, pts.map((p, i) => { const t = Math.PI * 2 * i / n - Math.PI / 2; return `<circle cx="${p[0]}" cy="${p[1]}" r="1.2"/><text x="${p[0] + 4.5 * Math.cos(t)}" y="${p[1] + 4.5 * Math.sin(t) + 1.6}" font-size="${lv(L, 5.5, 4.8, 3.9)}" font-weight="700" text-anchor="middle" font-family="Helvetica,Arial">${i + 1}</text>`; }).join(''), lv(L, 70, 70, 86)); };
+    return { tip: '從 1 開始，照數字順序用直線把點連起來，最後一點再連回 1。每一張圖都要連完，看看會出現什麼形狀。', body: Q(rep(lv(L, 6, 6, 4), one), 2, { nonum: 1, st: 'justify-items:center' }) };
+  });
+  W.add('pen', '走道不碰邊', '易：7 條、寬 9 mm｜中：8 條、寬 6.5 mm｜難：9 條、寬 4.5 mm、彎多', (r, L) => {
+    const w = lv(L, 9, 6.5, 4.5), n = lv(L, 7, 8, 9), gap = 236 / n; let s = '';
+    for (let i = 0; i < n; i++) { const y = gap * (i + .5), amp = gap * .26, per = lv(L, 60, 44, 32); let d = `M12 ${y}`; const t = i % 3;
+      if (t === 0) for (let x = 12; x < 160; x += per) d += `q${per / 4} ${-amp * 2} ${per / 2} 0t${per / 2} 0`;
+      else if (t === 1) for (let x = 12, j = 0; x < 160; x += per / 2, j++) d += `l${per / 4} ${j % 2 ? amp : -amp}l${per / 4} ${j % 2 ? -amp : amp}`;
+      else for (let x = 12, j = 0; x < 150; x += per / 2, j++) d += `v${j % 2 ? amp : -amp}h${per / 2}v${j % 2 ? -amp : amp}`;
+      s += `<path d="${d}" fill="none" stroke="#111" stroke-width="${w + 1.2}" stroke-linejoin="round" stroke-linecap="butt"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="square"/>` + st(12, y); }
+    return { tip: '從黑點出發，在兩條線中間的走道裡畫線走到另一頭，每一條都要走。盡量不要碰到兩邊的線。', body: SVG(200, 236, s, 180) };
+  });
+  W.add('pen', '看數字塗格子', '易：4 張圖、把 1 塗黑｜中：4 張圖、1 塗黑 2 畫斜線｜難：2 張圖、答案是雙數的塗黑', (r, L) => {
+    const IC = ['01100110|11111111|11111111|11111111|01111110|00111100|00011000|00000000', '00011000|00111100|01111110|11111111|01100110|01100110|01111110|01111110', '00111100|01000010|10100101|10000001|10100101|10011001|01000010|00111100',
+      '00011000|00111100|01111110|11111111|00011000|00011000|00011000|00011000', '00011000|00111100|01111110|11111111|01111110|00111100|00011000|00011000', '11111110|10000011|10000011|10000011|10000010|11111110|01111100|00000000'];
+    const ps = r.sample(IC, lv(L, 4, 4, 2)).map(x => x.split('|').map(y => y.split('').map(Number)));
+    const gs = ps.map(p => p.map(row => row.map(v => { if (L === 1) return v ? 1 : r.pick([2, 3]); if (L === 2) return v ? r.pick([1, 1, 2]) : r.pick([3, 4]); const a = r.int(1, 9); let b = r.int(1, 9); if (((a + b) % 2 === 0) !== !!v) b += b < 9 ? 1 : -1; return `${a}+${b}`; })));
+    return { tip: lv(L, '把寫著「1」的格子全部塗黑，其他格子不要塗。四張圖都要塗，看看會出現什麼圖案。', '寫「1」的格子塗黑，寫「2」的格子畫斜線，其他不要塗。四張圖都要塗，看看會出現什麼圖案。', '先算出每一格的答案，答案是「雙數」的格子塗黑。兩張圖都要做，看看會出現什麼圖案。'), body: Q(gs.map(g => G(g, lv(L, 10.5, 10.5, 12.5), lv(L, 16, 16, 11), 'nmf')), lv(L, 2, 2, 1), { nonum: 1, st: 'justify-items:center' }), ans: '塗黑後的圖案：' + ps.map(p => `<span class="ansg">${mini(p, 3)}</span>`).join('') };
+  });
+})();
+
+'use strict';
+/* 介面：篩選、A4 預覽、教案清單、列印 */
+(() => {
+  const $ = (s, e = document) => e.querySelector(s), LN = ['易', '中', '難'];
+  const catOf = id => W.cats.find(c => c[0] === id);
+  const S = { L: 2, cat: 'all', q: '', cart: [], seed: Date.now() % 1e6, name: true, ans: true, org: '' };
+  try { Object.assign(S, JSON.parse(localStorage.getItem('cws') || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem('cws', JSON.stringify({ cart: S.cart, name: S.name, ans: S.ans, org: S.org, L: S.L })); } catch (e) {} };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function sheet(t, L, seed, foot = '') {
+    let o; try { o = t.gen(RNG(seed), L); } catch (e) { o = { tip: '', body: '<p>這一題產生失敗，請按「換一題」。</p>' }; console.error(t.name, e); }
+    const html = `<div class="sheet"><div class="sh-h"><h2>${t.name}<small>${catOf(t.cat)[1]}・${LN[L - 1]}</small></h2><div class="sh-w">${S.name ? '姓名：＿＿＿＿＿　日期：＿＿＿＿　用時：＿＿ 分' : ''}</div></div>` +
+      `<div class="sh-t">${o.tip || ''}</div><div class="sh-b">${o.body}${o.after || ''}</div><div class="sh-f"><span>${esc(S.org)}</span><span>${foot}</span></div></div>`;
+    return { html, ans: o.ans };
+  }
+  const fit = el => { const w = el.clientWidth; if (w) el.style.setProperty('--s', w / (210 * 96 / 25.4)); };
+  const refit = () => document.querySelectorAll('.thumb,.mview').forEach(fit);
+  addEventListener('resize', refit);
+
+  /* ---------- 題型牆 ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const el = e.target, t = W.types[el.dataset.id - 1]; if (el.dataset.done !== String(S.L)) { el.innerHTML = sheet(t, S.L, t.id * 131 + S.L).html; el.dataset.done = S.L; fit(el); } } }), { rootMargin: '300px' });
+  function gallery() {
+    const q = S.q.trim(), list = W.types.filter(t => (S.cat === 'all' || t.cat === S.cat) && (!q || (t.name + t.skill + catOf(t.cat)[1]).includes(q)));
+    $('#gal').innerHTML = list.map(t => { const c = catOf(t.cat), inC = S.cart.some(x => x.id === t.id);
+      return `<div class="tc${inC ? ' in' : ''}" data-id="${t.id}"><div class="thumb" data-id="${t.id}"></div><div class="inf"><div class="nm1"><em>${String(t.id).padStart(3, '0')}</em><b>${t.name}</b></div><span class="tag" style="--c:${c[2]}">${c[1]}</span><div class="sk">${t.skill.split('｜').join('<br>')}</div>` +
+        `<div class="acts"><button class="btn ghost" data-pv="${t.id}">放大預覽</button><button class="btn pri" data-add="${t.id}">${inC ? '再加 1 張' : '加入教案'}</button></div></div></div>`; }).join('') || '<p class="empty">找不到符合的題型，換個關鍵字試試。</p>';
+    document.querySelectorAll('#gal .thumb').forEach(el => io.observe(el));
+    $('#cnt').textContent = list.length;
+  }
+  function chips() {
+    $('#chips').innerHTML = `<button class="chip-b${S.cat === 'all' ? ' on' : ''}" data-cat="all">全部 <small>${W.types.length}</small></button>` + W.cats.map(c => `<button class="chip-b${S.cat === c[0] ? ' on' : ''}" data-cat="${c[0]}" style="--c:${c[2]}"><i></i>${c[1]} <small>${W.types.filter(t => t.cat === c[0]).length}</small></button>`).join('');
+    document.querySelectorAll('#lv button').forEach(b => b.classList.toggle('on', +b.dataset.l === S.L));
+  }
+
+  /* ---------- 教案清單 ---------- */
+  const total = () => S.cart.reduce((a, x) => a + x.n, 0);
+  function cart() {
+    $('#items').innerHTML = S.cart.map((x, i) => { const t = W.types[x.id - 1];
+      return `<div class="it"><b>${t.name}</b><button class="x" data-rm="${i}" title="移除">×</button><div class="ctl"><select data-lv="${i}">${LN.map((n, k) => `<option value="${k + 1}"${x.L === k + 1 ? ' selected' : ''}>${n}</option>`).join('')}</select><span class="stp"><button data-dec="${i}">−</button><span>${x.n} 張</span><button data-inc="${i}">＋</button></span><span style="color:var(--mute);font-size:12px">${catOf(t.cat)[1]}</span></div></div>`; }).join('') || '<div class="empty">還沒有選題型。<br>在左邊按「加入教案」，或用上面的快速組合。</div>';
+    $('#tot').textContent = total(); $('#tsub').textContent = S.cart.length + ' 種題型';
+    document.querySelectorAll('.go button').forEach(b => b.disabled = !S.cart.length);
+    save();
+  }
+  function add(id, n = 1, L = S.L) { const e = S.cart.find(x => x.id === id && x.L === L); if (e) e.n = Math.min(50, e.n + n); else S.cart.push({ id, L, n }); cart(); document.querySelector(`.tc[data-id="${id}"]`)?.classList.add('in'); const b = document.querySelector(`[data-add="${id}"]`); if (b) b.textContent = '再加 1 張'; }
+  function pages() {
+    const out = [], ans = []; let k = 0; const tot = total();
+    S.cart.forEach(x => { const t = W.types[x.id - 1]; for (let i = 0; i < x.n; i++) { k++; const s = sheet(t, x.L, S.seed + k * 7919 + t.id * 101, `第 ${k} / ${tot} 張`); out.push(s.html); if (s.ans) ans.push([k, t.name, s.ans]); } });
+    if (S.ans && ans.length) { let cur = [], wt = 0; const flush = () => { if (cur.length) out.push(`<div class="sheet ans"><div class="sh-h"><h2>解答<small>給帶領者核對用</small></h2><div class="sh-w"></div></div><div class="sh-t"></div><div class="sh-b">${cur.join('')}</div><div class="sh-f"><span>${esc(S.org)}</span><span>解答</span></div></div>`); cur = []; wt = 0; };
+      ans.forEach(([n, name, a]) => { const w = a.includes('ansg') ? (a.length > 9000 ? 11 : a.length > 5000 ? 14 : 8) : 3 + Math.floor(a.length / 200); if (wt + w > 48) flush(); cur.push(`<div class="ai"><b>第 ${n} 張　${name}</b>${a}</div>`); wt += w; }); flush(); }
+    return out;
+  }
+  function doPrint() { $('#print').innerHTML = pages().join(''); setTimeout(() => window.print(), 80); }
+  function showAll() { const p = pages(); $('#allpg').innerHTML = p.map(h => `<div class="thumb">${h}</div>`).join(''); $('#allt').textContent = `成品預覽　共 ${p.length} 頁（含解答）`; $('#all').classList.add('on'); refit(); }
+
+  /* ---------- 放大預覽 ---------- */
+  const M = { id: 1, L: 2, seed: 1, n: 1 };
+  function modal() { const t = W.types[M.id - 1], c = catOf(t.cat);
+    $('#mview').innerHTML = sheet(t, M.L, M.seed).html; fit($('#mview'));
+    $('#mside').innerHTML = `<span class="tag" style="--c:${c[2]}">${c[1]}</span><h3>${t.name}</h3><div class="sk">${t.skill.split('｜').join('<br>')}</div><div class="seg">${LN.map((n, k) => `<button data-ml="${k + 1}" class="${M.L === k + 1 ? 'on' : ''}">${n}</button>`).join('')}</div><button class="btn" data-re="1">換一題</button>` +
+      `<div style="display:flex;gap:8px;align-items:center"><span class="stp"><button data-mn="-1">−</button><span>${M.n} 張</span><button data-mn="1">＋</button></span><button class="btn pri" data-madd="1" style="flex:1">加入教案</button></div><button class="btn ghost" data-close="1">關閉</button><div class="note">每一張都會重新出題，題目不會重複。加入後在右邊清單可以再調整難度和張數。</div>`; }
+
+  document.addEventListener('click', e => {
+    const d = e.target.closest('button,[data-id].thumb')?.dataset; if (!d) { if (e.target.id === 'modal') $('#modal').classList.remove('on'); return; }
+    if (d.cat) { S.cat = d.cat; chips(); gallery(); }
+    else if (d.l) { S.L = +d.l; chips(); document.querySelectorAll('#gal .thumb').forEach(el => { io.unobserve(el); io.observe(el); }); save(); }
+    else if (d.add) add(+d.add);
+    else if (d.pv || (d.id && e.target.closest('.thumb') && e.target.closest('#gal'))) { M.id = +(d.pv || d.id); M.L = S.L; M.seed = M.id * 131 + M.L; M.n = 1; $('#modal').classList.add('on'); modal(); }
+    else if (d.ml) { M.L = +d.ml; modal(); }
+    else if (d.re) { M.seed = Math.floor(Math.random() * 1e9); modal(); }
+    else if (d.mn) { M.n = Math.max(1, Math.min(50, M.n + +d.mn)); modal(); }
+    else if (d.madd) { add(M.id, M.n, M.L); $('#modal').classList.remove('on'); }
+    else if (d.close) { $('#modal').classList.remove('on'); $('#all').classList.remove('on'); }
+    else if (d.rm) { S.cart.splice(+d.rm, 1); cart(); gallery(); }
+    else if (d.inc) { S.cart[+d.inc].n = Math.min(50, S.cart[+d.inc].n + 1); cart(); }
+    else if (d.dec) { S.cart[+d.dec].n = Math.max(1, S.cart[+d.dec].n - 1); cart(); }
+    else if (d.act === 'print') doPrint();
+    else if (d.act === 'all') showAll();
+    else if (d.act === 'reseed') { S.seed = Math.floor(Math.random() * 1e6); showAll(); }
+    else if (d.act === 'clear') { S.cart = []; cart(); gallery(); }
+    else if (d.pack) { const pool = d.pack === 'mix' ? W.cats.map(c => { const l = W.types.filter(t => t.cat === c[0]); return l[Math.floor(Math.random() * l.length)]; }) : W.types.filter(t => t.cat === d.pack).sort(() => Math.random() - .5).slice(0, 6); pool.forEach(t => add(t.id, 1)); gallery(); }
+  });
+  document.addEventListener('change', e => { const d = e.target.dataset;
+    if (d.lv) { S.cart[+d.lv].L = +e.target.value; cart(); }
+    else if (e.target.id === 'oName') { S.name = e.target.checked; save(); gallery(); }
+    else if (e.target.id === 'oAns') { S.ans = e.target.checked; save(); }
+  });
+  $('#q').addEventListener('input', e => { S.q = e.target.value; gallery(); });
+  $('#oOrg').addEventListener('input', e => { S.org = e.target.value; save(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { $('#modal').classList.remove('on'); $('#all').classList.remove('on'); } });
+
+  S.cart = S.cart.filter(x => W.types[x.id - 1]);
+  $('#oName').checked = S.name; $('#oAns').checked = S.ans; $('#oOrg').value = S.org; $('#nT').textContent = W.types.length;
+  $('#packs').innerHTML = `<button class="btn ghost" data-pack="mix">八大類各 1 張</button>` + W.cats.map(c => `<button class="btn ghost" data-pack="${c[0]}">${c[1]} 6 張</button>`).join('');
+  chips(); gallery(); cart();
+  window.CWS = { sheet, pages, S };
+})();
+</script>
+</body>
+</html>

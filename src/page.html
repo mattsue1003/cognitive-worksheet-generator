@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>認知紙本教案生成器</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>認知紙本教案生成器</h1>
+      <p>給認知訓練老師、職能治療師和社區指導員：依個案狀況挑題型、調難度、決定張數，直接印成 A4 紙本。每一張都會重新出題。</p>
+    </div>
+    <div class="stat"><div><b id="nT">100</b><span>種題型</span></div><div><b>8</b><span>大認知領域</span></div><div><b>3</b><span>段難度</span></div></div>
+  </header>
+  <div class="layout">
+    <main>
+      <div class="tools">
+        <div class="chips" id="chips"></div>
+        <div class="bar">
+          <label>預覽難度 <span class="seg" id="lv"><button data-l="1">易</button><button data-l="2">中</button><button data-l="3">難</button></span></label>
+          <input type="search" id="q" placeholder="搜尋題型，例如：數獨、時鐘">
+          <span style="font-size:14px;color:var(--mute)">顯示 <b id="cnt">0</b> 種・點圖可放大</span>
+        </div>
+      </div>
+      <div class="gal" id="gal"></div>
+    </main>
+    <aside class="cart">
+      <h2>我的教案</h2>
+      <div class="sub">選好題型後，在這裡調整每一種的難度和張數。</div>
+      <div class="quick" id="packs"></div>
+      <div class="items" id="items"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="oName"> 頁首加上姓名、日期欄</label>
+        <label><input type="checkbox" id="oAns"> 最後附解答頁</label>
+        <label>頁尾文字 <input type="text" id="oOrg" placeholder="例如：單位名稱、治療師" maxlength="40"></label>
+      </div>
+      <div class="tot"><span id="tsub">0 種題型</span><span>共 <b id="tot">0</b> 張</span></div>
+      <div class="go">
+        <button class="btn pri" data-act="print">列印／存成 PDF</button>
+        <button class="btn" data-act="all">成品預覽</button>
+        <button class="btn ghost" data-act="clear">清空</button>
+      </div>
+      <div class="note"><b>每張的題量設計成至少做 5 分鐘。</b>一天 2 張，就有 10 分鐘以上的認知訓練；頁首的「用時」可以請個案自己記錄。</div><div class="note">按「列印／存成 PDF」後，在列印視窗把目的地選成「另存為 PDF」，紙張選 A4、邊界選「無」、勾選「背景圖形」。</div>
+    </aside>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="mview" id="mview"></div><div class="mside" id="mside"></div></div>
+<div class="all" id="all"><div class="hd"><b id="allt">成品預覽</b><button class="btn" data-act="reseed">全部換題</button><button class="btn pri" data-act="print">列印／存成 PDF</button><button class="btn ghost" data-close="1">關閉</button></div><div class="pg" id="allpg"></div></div>
+<div id="print"></div>
+<script>/*JS*/</script>
+</body>
+</html>
